@@ -38,6 +38,22 @@ function add(key,values=[]){
  const row=document.createElement('div');row.className='row';row.style.setProperty('--n',fields[key].length)
  row.innerHTML=fields[key].map((f,i)=>'<label>'+(Array.isArray(f)?f[0]+'<select>'+f.slice(1).map(o=>'<option value="'+o+'" '+(values[i]===o?'selected':'')+'>'+labels[o]+'</option>').join('')+'</select>':f+'<input dir="ltr" autocomplete="off" placeholder="'+(hints[key]?.[i]??'')+'" value="'+esc(values[i]??'')+'">')+'</label>').join('')+'<button aria-label="حذف الصف" onclick="this.parentNode.remove();dirty()">×</button>'
  $(key).append(row)
+ if(key==='events'){
+  const edit=document.createElement('button')
+  edit.className='event-title'
+  row.prepend(edit)
+  const draw=()=>{
+   const [name,clock,value,condition,shape,update]=Array.from(row.querySelectorAll('input,select'),e=>e.value.trim())
+   const visible=!row.classList.contains('fold')
+   edit.setAttribute('aria-expanded',String(visible))
+   const label=({Failure:'عطل جهاز',Repair:'اكتمال إصلاح',Arrival:'وصول طلب',Departure:'انتهاء الخدمة',Fail:'عطل',Restore:'استعادة التشغيل'})[name]||name||'حدث جديد'
+   edit.innerHTML='<span>'+icon('clock')+esc(label)+'</span><bdi>'+esc(update||'')+'</bdi><span>'+(visible?'طيّ':'تعديل')+'</span>'
+  }
+  edit.addEventListener('click',()=>{row.classList.toggle('fold');draw()})
+  row.addEventListener('input',draw)
+  if(values.length)row.classList.add('fold')
+  draw()
+ }
  const sel=row.querySelector('select')
  if(key==='events'||key==='random'){
   sel.onchange=()=>{const cols=row.querySelectorAll('label'),v=sel.value
@@ -187,6 +203,7 @@ $('preview').onclick=()=>run(true);$('run').onclick=()=>run()
 
 function secondaryOK(c,f){return f.residuals.at(-1)>=-32*Number.EPSILON*Math.max(1,Math.abs(c.threshold),Math.abs(f.secondary))}
 function translateError(m=''){
+ if(m.includes('positive run length'))return 'أضف مخرجًا واحدًا على الأقل في النمذجة وتحقّق من مدة القياس والحالات والأحداث.'
  if(m.includes('Use distinct variable names'))return 'استخدم رموزًا لاتينية فريدة للثوابت والقرارات والحالات والمخرجات. تجنب الفراغات وابدأ بحرف.'
  if(m.includes('variable bounds'))return 'راجع الحدود. الحد الأدنى لا يتجاوز الأعلى، والمتغير الصحيح يحتاج إلى حدّين صحيحين.'
  if(m.includes('Unknown variable'))return 'عرّف الرمز التالي أولًا ضمن الثوابت أو الحالات أو متغيرات القرار. '+m.split(':').at(-1)
@@ -258,6 +275,21 @@ function progress(){
  $('back').innerHTML=icon('right')+(current==='problem'?'الرئيسية':'السابق')
  $('resume').hidden=!kind||stage>=3
 }
+function suggestDecisions(){
+ const used=new Set(['min','max','abs','sqrt','exp','log','sin','cos','where','state',...symbols('random'),...symbols('constants'),...symbols('metrics'),...symbols('states'),...symbols('variables')])
+ const expr=[...document.querySelectorAll('#metrics .row label:nth-child(2) input,#events .row label:nth-child(n+3) input,#constraints input,#objective,#objective2')].map(x=>x.value).join(' ')
+ const missing=Array.from(new Set(expr.match(/\b[A-Za-z][A-Za-z0-9_]*\b/g)||[])).filter(k=>!used.has(k))
+ if(!missing.length)return
+ let box=document.createElement('div');box.className='hint'
+ box.textContent='رموز في القوانين لم تُعرّف بعد. اختر ما يمثّل قرارًا أو عُد لإضافة ثابت.'
+ const buttons=document.createElement('div');buttons.className='inline';box.append(buttons)
+ for(const name of missing){
+  const b=document.createElement('button');b.textContent='＋ '+name
+  b.onclick=()=>{if(!symbols('variables').includes(name)){add('variables',[name,'','','real']);dirty();$('variables').lastChild.querySelectorAll('input')[1].focus()}b.remove();if(!buttons.children.length)box.remove()}
+  buttons.append(b)
+ }
+ $('tokens').append(box)
+}
 function symbols(key){return Array.from($(key).children,r=>r.querySelector('input').value.trim()).filter(Boolean)}
 function go(id){
  try{
@@ -274,7 +306,7 @@ function go(id){
  }
  if(id==='bounds'){
   let names=symbols('metrics')
-  $('tokens').innerHTML=names.length?'<p>المخرجات المعرّفة حتى الآن</p><code>'+esc(names.join('  ·  '))+'</code>':''
+  $('tokens').innerHTML=names.length?'<p>المخرجات المعرّفة حتى الآن</p><code>'+esc(names.join('  ·  '))+'</code>':'';suggestDecisions()
  }
  progress();window.scrollTo(0,0)
  }catch(e){fail(e)}
@@ -288,8 +320,10 @@ function next(){
  try{
  if(current==='results')return begin(0)
  if(current==='problem'&&!$('title').value.trim())throw Error('سمِّ المسألة حتى تتمكن من تمييزها عند الحفظ.')
+ if(current==='type'&&mode!=='formula'&&!symbols('metrics').length){go('laws');throw Error('أضف مخرجًا تريد قياسه في المحاكاة قبل المتابعة.')}
  if(current==='type'&&mode==='markov'&&$('random').children.length)throw Error('تتطلب مصفوفة ماركوف مدخلات ثابتة. عدّل المدخلات في النمذجة أو استخدم الأحداث.')
  if(current==='laws'&&Array.from($('metrics').children).some(row=>!row.querySelectorAll('input')[1].value.trim()))throw Error('أكمل معادلة المخرج أو احذف الصف الفارغ.')
+ if(current==='experiment'&&(!Number.isInteger(+$('runs').value)||+$('runs').value<30||+$('runs').value>30000||+$('confidence').value<=.5||+$('confidence').value>=1))throw Error('اختر عددًا صحيحًا من ٣٠ إلى ٣٠ ألف تكرار، ومستوى ثقة بين ٠٫٥ و١ دون الطرفين.')
  if(current==='bounds'&&Object.values(read(false).variables).some(([a,b,t])=>a>b||(t==='int'&&(!Number.isInteger(a)||!Number.isInteger(b)))))throw Error('راجع حدود القرار ونوعه. الحد الأدنى لا يتجاوز الأعلى، والحدود الصحيحة لا تقبل كسورًا.')
  if(current==='state'&&!$('states').children.length)throw Error('أضف حالة واحدة على الأقل.')
  if(current==='rules'&&!$('events').children.length)throw Error('أضف حدثًا واحدًا على الأقل.')
