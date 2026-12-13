@@ -144,23 +144,72 @@ function phoneModel(phone,base) {
     study:{checkValues:{profile:1},scenarios:tests.map(([w,v],i)=>({name:w+' W'+(w===40&&phone.id!==16?' Dynamic':'')+' · '+v+' V',values:{profile:i+1}}))}}
 }
 
+// One catalog entry with device-specific inputs, all using the shared workflow.
+const PHONE_EXAMPLE=7
+let activePhone
+const phoneDrafts=new Map()
+function startPhoneExample(phone){
+  phoneDrafts.clear()
+  activePhone=phone
+  cases[PHONE_EXAMPLE]=phoneModel(phone,structuredClone(cases[0]))
+}
+function selectPhoneExample(phone){
+  if(phone.id===activePhone.id||running)return
+  try{
+    const draft={...read(false),study:structuredClone(saveStudy())}
+    phoneDrafts.set(activePhone.id,draft)
+    activePhone=phone
+    const original=phoneModel(phone,structuredClone(cases[0]))
+    cases[PHONE_EXAMPLE]=original
+    // Keep the study name and scope while preserving each device's edited inputs.
+    const next=structuredClone(phoneDrafts.get(phone.id)||original)
+    next.title=draft.title
+    next.description=draft.description
+    load(next)
+    $('phoneOptions').querySelector('[aria-pressed=true]').focus({preventScroll:true})
+  }catch(e){fail(e)}
+}
+function showPhoneOptions(){
+  const box=document.createElement('div')
+  box.id='phoneOptions'
+  const group=document.createElement('div')
+  group.className='charge-tabs'
+  group.setAttribute('role','group')
+  group.setAttribute('aria-label','طراز الآيفون')
+  for(const p of phoneStudies){
+    const button=document.createElement('button')
+    button.type='button'
+    button.dir='ltr'
+    button.textContent=p.name
+    button.setAttribute('aria-pressed',String(p.id===activePhone.id))
+    button.onclick=()=>selectPhoneExample(p)
+    group.append(button)
+  }
+  box.append(group)
+  $('title').closest('label').before(box)
+  const profiles=document.createElement('div')
+  profiles.className='charge-caption'
+  profiles.dir='ltr'
+  profiles.textContent='Profile  ·  '+activePhone.tests.map(([w,v],i)=>(i+1)+' = '+w+' W / '+v+' V').join('   ·   ')
+  $('metrichelp').append(profiles)
+}
+function linkPhoneComparison(){
+  if($('report').querySelector('.charge-reference'))return
+  const ref=document.createElement('a')
+  ref.className='charge-reference'
+  ref.href='?study=iphone&phone='+activePhone.id
+  ref.target='_blank'
+  ref.rel='noopener'
+  ref.textContent='قارن منحنيات الشحن الأصلية للأجهزة الثلاثة من ٢٠٪ إلى ٨٠٪'
+  $('report').append(ref)
+}
+
 function chargingStudy() {
   const params=new URLSearchParams(location.search)
   const pick=phoneStudies.find(p=>String(p.id)===params.get('phone'))||phoneStudies[0]
   if(params.get('study')!=='iphone')return
   const modelFor=p=>phoneModel(p,structuredClone(cases[0]))
-  if(params.get('edit')==='1'){
-    kind=0
-    load(modelFor(pick))
-    $('knownhint').textContent='قيمتا البداية والنهاية تخصّان '+pick.name+' . استخدم كسورًا بين ٠٫٢٠ و٠٫٨٠. أوقات الشحن مأخوذة من التجارب المنشورة.'
-    $('metrichelp').textContent='تجمع المعادلة زمن مقطعين قبل ٥٠٪ وبعدها. كل رقم في متغيّر القرار يرمز إلى شاحن محدد بقدرته وجهده الابتدائي.'
-    const label=document.createElement('p')
-    label.className='charge-caption'
-    label.textContent=pick.name+'   ·   '+pick.tests.map(([w],i)=>(i+1)+' = '+w+' W').join('   /   ')
-    label.dir='ltr'
-    $('problem').append(label)
-    return
-  }
+  if(params.get('edit')==='1')return begin(PHONE_EXAMPLE,pick)
   const view=$('charge')
   $('home').hidden=true
   view.hidden=false

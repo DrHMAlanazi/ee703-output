@@ -6,6 +6,7 @@ bulb:'M9 18h6M10 21h4M8 15c0-2-3-3-3-7a7 7 0 0 1 14 0c0 4-3 5-3 7M12 10v5',
 exit:'M6 6l12 12M18 6 6 18',expand:'M3 9V3h6M15 3h6v6M21 15v6h-6M9 21H3v-6',
 map:'M3 5l6-2 6 2 6-2v16l-6 2-6-2-6 2zM9 3v16M15 5v16',
 upload:'M12 16V3m-5 5 5-5 5 5M4 14v6h16v-6',save:'M12 3v13m-5-5 5 5 5-5M4 15v6h16v-6',left:'M20 12H4m7-7-7 7 7 7',right:'M4 12h16m-7-7 7 7-7 7',play:'M7 4l13 8-13 8Z',
+phone:'M8 2h8a2 2 0 0 1 2 2v16a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2zM10 19h4M13 6l-4 6h5l-3 4',
 ecg:'M2 12h5l3-9 4 18 3-9h5M5 4h2m11 16h2',
 sun:'M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5M17 12a5 5 0 1 0-10 0 5 5 0 1 0 10 0',
 network:'M9 2h6v6H9zM2 16h6v6H2zm14 0h6v6h-6zM5 16v-4h14v4m-7-4V8',
@@ -14,18 +15,20 @@ bolt:'M14 2 4 14h7l-1 8 10-13h-7z',clock:'M22 12a10 10 0 1 0-20 0 10 10 0 1 0 20
 calc:'M4 4h16v16H4zM4 10h16M9 10v10m6-10v10M4 15h16',bars:'M4 20V9h4v11m3 0V4h4v16m3 0V12h4v8',print:'M6 9V3h12v6M6 17H3V9h18v8h-3M6 14h12v7H6z'}
 const icon=(key,n=19)=>'<svg aria-hidden="true" viewBox="0 0 24 24" width="'+n+'" height="'+n+'" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="'+paths[key]+'"/></svg>'
 document.querySelectorAll('[data-i]').forEach(b=>{b.setAttribute('aria-label',b.textContent);b.insertAdjacentHTML('afterbegin',icon(b.dataset.i))})
+// Keep the study ID independent of its display order.
 const examples=[
-['ecg','أجهزة طبية','صيانة أجهزة القلب','كم فنيًّا نحتاج ليبلغ متوسط توافر الأجهزة الثلاثة ٨٠٪؟'],
-['sun','طاقة شمسية','تحديد عدد الألواح','كم لوحًا نحتاج ليزيد متوسط القدرة على الحمل بمقدار ٥٠ واط على الأقل؟'],
-['network','شبكات','سعة منفذ الشبكة','ما أصغر سعة يبقى معها المنفذ دون امتلاء ٩٠٪ من الوقت؟'],
-['flow','ماركوف','حالة الجهاز','ما احتمال أن يعمل الجهاز بعد ٢٤ خطوة؟'],
-['bolt','طاقة كهربائية','توزيع الأحمال','كيف نوزّع الطلب بين مولّدين بأقل تكلفة؟'],
-['clock','صيانة','أوقات أعطال متغيّرة','كيف يتغيّر تقدير التوافر إذا ضاعفنا مدة القياس؟']]
+[1,'ecg','أجهزة طبية','صيانة أجهزة القلب','كم فنيًّا نحتاج ليبلغ متوسط توافر الأجهزة الثلاثة ٨٠٪؟'],
+[PHONE_EXAMPLE,'phone','إلكترونيات','مقارنة شواحن الآيفون','أيّ شاحن يوصل الآيفون من ٢٠٪ إلى ٨٠٪ في أقصر وقت؟'],
+[2,'sun','طاقة شمسية','تحديد عدد الألواح','كم لوحًا نحتاج ليزيد متوسط القدرة على الحمل بمقدار ٥٠ واط على الأقل؟'],
+[3,'network','شبكات','سعة منفذ الشبكة','ما أصغر سعة يبقى معها المنفذ دون امتلاء ٩٠٪ من الوقت؟'],
+[4,'flow','ماركوف','حالة الجهاز','ما احتمال أن يعمل الجهاز بعد ٢٤ خطوة؟'],
+[5,'bolt','طاقة كهربائية','توزيع الأحمال','كيف نوزّع الطلب بين مولّدين بأقل تكلفة؟'],
+[6,'clock','صيانة','أوقات أعطال متغيّرة','كيف يتغيّر تقدير التوافر إذا ضاعفنا مدة القياس؟']]
 let current=0, cases=[], result=null, model=null, version=0,mode='formula',kind=0,started=false, running=false
 $('workflow').innerHTML=stageNames.map((s,i)=>'<div><strong>'+(i+1)+'</strong><div><h3>'+en(s)+'</h3><p>'+stageQuestions[i]+'</p></div></div>').join('')
 function guide(){$('guide').showModal()}
 function cards(){
- $('cards').innerHTML=examples.map(([ic,category,title,desc],i)=>'<button class="example" onclick="begin('+(i+1)+')"><span class="topline"><span class="symbol">'+icon(ic,30)+'</span><small>'+category+'</small></span><strong>'+title+'</strong><p>'+desc+'</p><span class="mini">افتح المثال '+icon('left')+'</span></button>').join('')
+ $('cards').innerHTML=examples.map(([id,ic,category,title,desc])=>'<button class="example" onclick="begin('+id+')"><span class="topline"><span class="symbol">'+icon(ic,30)+'</span><small>'+category+'</small></span><strong>'+title+'</strong><p>'+desc+'</p><span class="mini">افتح المثال '+icon('left')+'</span></button>').join('')
 
 }
 const section=(name,body)=>'<div class="open-section"><h3>'+name+'</h3>'+body+'</div>'
@@ -140,7 +143,7 @@ $('dual').onchange=()=>$('second').classList.toggle('active-limit',$('dual').che
 $('second').addEventListener('input',()=>{ $('dual').checked=true;$('dual').onchange() })
 function load(c){
  $('charge').hidden=true
- $('problem').querySelector('.charge-caption')?.remove()
+ $('phoneOptions')?.remove()
  dirty('reset');c={...cases[0],threshold:.8,sense2:'max',label1:'الهدف الأول',label2:'الهدف الثاني',...c}
  for(let k of [...numbers,...strings])$(k).value=c[k==='chainSteps'?'steps':k]??''
  $('dual').checked=!!c.objective2;$('dual').onchange()
@@ -239,17 +242,19 @@ function home(){
  window.scrollTo(0,0)
 }
 function enter(){$('home').hidden=true;$('workspace').hidden=false;$('export').hidden=false;$('open').hidden=true}
-function begin(i){
+function begin(i,phone=phoneStudies[0]){
  if(!cases.length)return
  kind=i
+ if(i===PHONE_EXAMPLE)startPhoneExample(phone)
  const c=structuredClone(cases[i]);if(!i)c.title=''
  load(c)
 }
 function switchTo(c){
  started=true;enter()
  $('resume').hidden=!kind
- $('knownhint').textContent=['في مثال المضخة، أدخل القدرة بالكيلوواط كثابت إذا كانت معلومة. اترك عدد ساعات التشغيل متغيّرًا إذا كنت تريد تجربة أكثر من مدة.','عدد الأجهزة، ومتوسط ساعات التشغيل قبل العطل، ومتوسط ساعات الإصلاح. عند تغيير عدد الأجهزة حدّث أعلى قيمة لحالة الأعطال أيضًا.','قيمة الحمل المطلوب وقدرة اللوح بالواط. حدّد نطاق الإشعاع من المدخلات العشوائية.','معدّل الوصول ومعدّل الخدمة بوحدة زمن واحدة.','تعتمد هذه الحالة على مصفوفة انتقال فقط. تابع دون إضافة معاملات.','الطلب الكلي المطلوب توزيعه بين المولدات.','زمن العطل والإصلاح محددان داخل أحداث المحاكاة.'][kind]
- $('metrichelp').textContent=['في مثال المضخة، اضرب القدرة بالكيلوواط في عدد ساعات التشغيل لحساب الطاقة بالكيلوواط ساعة. إذا أردت تحسين دالة مباشرة دون تجربة، اترك المخرجات فارغة.','التوافر هو الجزء العامل من الأجهزة، وطول الطابور هو عدد الأجهزة المعطلة التي تنتظر فنيًا.','الهامش هو القدرة المتولدة بعد طرح الحمل. يقيس المخرج الثاني نسبة حالات العجز.','المخرج الأول هو نسبة الوقت دون امتلاء المنفذ. المخرج الثاني متوسط عدد الطلبات في النظام.','الناتج يساوي واحدًا عندما يكون الجهاز سليمًا في نهاية التجربة.','تمثل المعادلة تكلفة المولد الأول مضافًا إليها ضعف مربع حمل المولد الثاني.','يكون الجهاز متاحًا عندما تكون حالة الانشغال صفرًا.'][kind]
+ $('knownhint').textContent=['في مثال المضخة، أدخل القدرة بالكيلوواط كثابت إذا كانت معلومة. اترك عدد ساعات التشغيل متغيّرًا إذا كنت تريد تجربة أكثر من مدة.','عدد الأجهزة، ومتوسط ساعات التشغيل قبل العطل، ومتوسط ساعات الإصلاح. عند تغيير عدد الأجهزة حدّث أعلى قيمة لحالة الأعطال أيضًا.','قيمة الحمل المطلوب وقدرة اللوح بالواط. حدّد نطاق الإشعاع من المدخلات العشوائية.','معدّل الوصول ومعدّل الخدمة بوحدة زمن واحدة.','تعتمد هذه الحالة على مصفوفة انتقال فقط. تابع دون إضافة معاملات.','الطلب الكلي المطلوب توزيعه بين المولدات.','زمن العطل والإصلاح محددان داخل أحداث المحاكاة.','اختر بداية الشحن ونهايته بين ٠٫٢٠ و٠٫٨٠. اترك التوزيعات فارغة لاستخدام منحنيات الشحن المنشورة.'][kind]
+ $('metrichelp').textContent=['في مثال المضخة، اضرب القدرة بالكيلوواط في عدد ساعات التشغيل لحساب الطاقة بالكيلوواط ساعة. إذا أردت تحسين دالة مباشرة دون تجربة، اترك المخرجات فارغة.','التوافر هو الجزء العامل من الأجهزة، وطول الطابور هو عدد الأجهزة المعطلة التي تنتظر فنيًا.','الهامش هو القدرة المتولدة بعد طرح الحمل. يقيس المخرج الثاني نسبة حالات العجز.','المخرج الأول هو نسبة الوقت دون امتلاء المنفذ. المخرج الثاني متوسط عدد الطلبات في النظام.','الناتج يساوي واحدًا عندما يكون الجهاز سليمًا في نهاية التجربة.','تمثل المعادلة تكلفة المولد الأول مضافًا إليها ضعف مربع حمل المولد الثاني.','يكون الجهاز متاحًا عندما تكون حالة الانشغال صفرًا.','نحسب زمن الشحن بالدقائق من جزأين للمنحنى، قبل ٥٠٪ وبعدها. يمثّل كل رقم في متغيّر القرار شاحنًا محدّدًا.'][kind]
+ if(kind===PHONE_EXAMPLE)showPhoneOptions()
  selectMode(c.events.length?'events':c.matrix.length?'markov':'formula',true)
  go('problem')
 }
@@ -312,7 +317,10 @@ function symbols(key){return filledRows(key).map(r=>r.querySelector('input').val
 function go(id){
  try{
  if(id==='review')summary()
- if(id==='results')$('results').querySelector('.sub').dataset.title=$('title').value
+ if(id==='results'){
+  $('results').querySelector('.sub').dataset.title=$('title').value
+  if(kind===PHONE_EXAMPLE)linkPhoneComparison()
+ }
  current=id
  for(let [,key] of panels)$(key).hidden=key!==id
  $('status').innerHTML='';$('timefields').hidden=mode!=='events'

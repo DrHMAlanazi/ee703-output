@@ -3,7 +3,7 @@
 // SVG uses real coordinates, pointwise confidence intervals and a single cursor.
 // Screen and print share the same chart data. No values are sent to a chart vendor.
 const chartTones=['series-one','series-two','amber','bad']
-const metricText=(k)=>({availability:'التوافر',queue:'طول الطابور',risk:'احتمال العجز',margin:'هامش القدرة',acceptance:'الوقت دون امتلاء',uptime:'احتمال التشغيل',cost:'التكلفة'})[k]||k
+const metricText=(k)=>({availability:'التوافر',queue:'طول الطابور',risk:'احتمال العجز',margin:'هامش القدرة',acceptance:'الوقت دون امتلاء',uptime:'احتمال التشغيل',cost:'التكلفة',charge_min:'زمن الشحن (دقيقة)',adapter_w:'قدرة الشاحن (واط)',initial_v:'الجهد الابتدائي (فولت)'})[k]||k
 const ratioKey=(k)=>['availability','risk','acceptance','uptime'].includes(k)
 function shortNum(v,ratio=false){
  if(!Number.isFinite(v))return '—'
@@ -167,8 +167,10 @@ function paintResults(c,r,key){
  const xs=Object.keys(f.x),decision=varsText(f.x),certain=r.certified
  const names={k:'عدد الفنيين',panels:'عدد الألواح',capacity:'سعة المنفذ'}
  const single=xs.length===1,axis=xs[0]
- const axisName=(kind&&single&&names[axis])||axis
- const main=single&&kind&&names[axis]?`${names[axis]} المقترح <bdi>${shortNum(f.x[axis])}</bdi>`:decision
+ const phone=kind===PHONE_EXAMPLE&&single&&axis==='profile'&&['adapter_w','initial_v','charge_min'].every(m=>Number.isFinite(f.metrics[m]))
+ const axisName=phone?'قدرة الشاحن (واط)':(kind&&single&&names[axis])||axis
+ const main=phone?en(activePhone.name)+' · '+en(shortNum(f.metrics.adapter_w)+' W / '+shortNum(f.metrics.initial_v)+' V')+' · '+tipVal(f.metrics.charge_min)+' دقيقة'
+   :single&&kind&&names[axis]?`${names[axis]} المقترح <bdi>${shortNum(f.x[axis])}</bdi>`:decision
  const title=!r.feasible?'لم نجد قرارًا يستوفي القيود':xs.length?main:`${esc(metricText(k||c.objective))} ${tipVal(f.metrics[k]??f.objective,ratio)}`
  const advice=!r.feasible?'القيم المعروضة للتشخيص. راجع القيود ونطاق المتغيّرات.':!xs.length?'تقييم مباشر للمدخلات المحددة.':!r.converged?'توقف البحث قبل تأكيد التقارب.':certain?'استوفى القرار القيود ضمن النطاق المحدد.':'مرشّح استوفى الاختبارات، وقد يوجد حل أفضل.'
  el.innerHTML=`<div class="verdictRow"><div><h2 class="verdict">${title}</h2><p>${advice}</p></div><div class="chartTools"></div></div>`
@@ -179,11 +181,11 @@ function paintResults(c,r,key){
  const windowValue=a=>a.exact?.window?.metrics?.[k]??a.metrics[k]??a.objective
  const byDecision=single&&rows.length>1
  if(byDecision){
-  const points=rows.map(a=>({x:a.x[axis],y:windowValue(a),selected:r.feasible&&a.x[axis]===f.x[axis],ok:a.feasible,label:axisName+' = '+shortNum(a.x[axis])}))
+  const points=rows.map(a=>({x:a.x[axis],y:windowValue(a),selected:r.feasible&&a.x[axis]===f.x[axis],ok:a.feasible,label:phone?shortNum(a.metrics.adapter_w)+' W · '+shortNum(a.metrics.initial_v)+' V':axisName+' = '+shortNum(a.x[axis])}))
   const ser=[{name:f.exact?'فترة القياس':r.seed?'عينة البحث':'القيمة',points}]
   const steady=rows.every(a=>a.exact?.steady?.metrics[k]!=null)
   if(steady)ser.push({name:'التشغيل المستمر',points:rows.map(a=>({x:a.x[axis],y:a.exact.steady.metrics[k]}))})
-  chartPane(el,{title:`${metricText(k||c.objective)} حسب ${axisName}`,series:ser,pick:Math.max(0,points.findIndex(p=>p.selected)),reference:target,ratio,scatter:rows.length>18,xLabel:axisName,note:'حدّد نقطة لمقارنة القيم. الحلقة تشير للقرار المختار، والدائرة المفرغة لبديل يخالف قيدًا في فترة القياس.'})
+  chartPane(el,{title:`${metricText(k||c.objective)} حسب ${axisName}`,series:ser,labels:phone?rows.map(a=>shortNum(a.metrics.adapter_w)):undefined,pick:Math.max(0,points.findIndex(p=>p.selected)),reference:target,ratio,scatter:rows.length>18,xLabel:axisName,note:'حدّد نقطة لمقارنة القيم. الحلقة تشير للقرار المختار، والدائرة المفرغة لبديل يخالف قيدًا في فترة القياس.'})
   if(steady&&r.steady&&Object.keys(r.steady).length&&r.feasible&&r.steady[axis]!==f.x[axis]){
    el.insertAdjacentHTML('beforeend',`<p class="takeaway">عند التشغيل المستمر يتغير القرار إلى ${varsText(r.steady)} بين البدائل المفحوصة. راجع أثر الحالة الابتدائية قبل التعميم.</p>`)
   }

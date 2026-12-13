@@ -1,24 +1,20 @@
 /* Appendix to the model gallery and the independent charge study. */
-.charge-entry,.charge-links a,#charge a{color:var(--blue);text-decoration:none}
-.charge-entry{margin:24px auto 0;padding:20px 24px;display:flex;align-items:center;gap:16px;flex-wrap:wrap;color:var(--ink);font-size:var(--reading);font-weight:700;background:var(--paper);border:1px solid var(--line);border-radius:16px}
-.charge-entry span:first-child,.charge-entry bdi{font-size:var(--caption);color:var(--muted);font-weight:500}
-.charge-entry span:last-child{margin-inline-start:auto;color:var(--accent)}
-.charge-entry:hover{border-color:var(--accent)}
+.charge-links a,#charge a{color:var(--blue);text-decoration:none}
 #charge{max-width:1020px;margin:32px auto 0;font-size:var(--reading);line-height:1.65}
 #charge h1{font-size:clamp(32px,3vw,50px);margin:6px 0 0;line-height:1.4}
 #charge h2{font-size:1.18em;margin:30px 0 0}
 #charge p{margin:8px 0 16px;color:var(--muted);font-size:inherit;line-height:1.7}
-#charge :is(a,button),.charge-entry{outline-offset:4px}
-#charge :is(a,button):focus-visible,.charge-entry:focus-visible{outline:3px solid var(--focus)}
+#charge :is(a,button){outline-offset:4px}
+#charge :is(a,button):focus-visible{outline:3px solid var(--focus)}
 #charge :is(button,.primary){cursor:pointer;font-size:var(--caption);font-weight:600;min-height:48px;padding:12px 20px;border-radius:12px}
 .charge-head,.charge-tabs,.charge-line,.charge-key,.charge-links,.charge-sources{display:flex;align-items:center;flex-wrap:wrap;gap:12px}
 .charge-head,.charge-line{justify-content:space-between}
 .charge-head{font-size:var(--caption);color:var(--accent);font-weight:700}
 .charge-tabs{margin-block:22px 14px;gap:5px;padding:5px;background:var(--soft);border:1px solid var(--line);border-radius:16px}
-#charge .charge-tabs button{flex:1 1 180px;display:block;padding:10px 6px;text-align:center;background:none;color:var(--muted);border:0;font-family:Arial,sans-serif;line-height:1.3}
-#charge .charge-tabs [aria-pressed="true"],#charge a.primary{background:var(--cta);color:var(--cta-text)}
+:is(#charge,#phoneOptions) .charge-tabs button{flex:1 1 180px;display:block;padding:10px 6px;text-align:center;background:none;color:var(--muted);border:0;font-family:Arial,sans-serif;line-height:1.3}
+:is(#charge,#phoneOptions) .charge-tabs [aria-pressed="true"],#charge a.primary{background:var(--cta);color:var(--cta-text)}
 #charge a.primary:hover{background:var(--cta-hover)}
-#charge .charge-tabs button:hover:not([aria-pressed=true]){background:var(--paper);color:var(--ink)}
+:is(#charge,#phoneOptions) .charge-tabs button:hover:not([aria-pressed=true]){background:var(--paper);color:var(--ink)}
 .charge-chart{background:var(--paper);border:1px solid var(--line);border-radius:20px;padding:clamp(14px,2vw,32px)}
 .charge-key{font-size:var(--caption);gap:22px;margin:0 10px 8px}
 .charge-key small{margin-inline-start:auto;color:var(--muted);font-size:inherit}
@@ -43,10 +39,9 @@
 footer{position:relative;min-height:82px;padding-inline:150px}
 footer .holding-mark{width:142px;height:auto;position:absolute;left:0;top:50%;transform:translateY(-50%);object-fit:contain}
 @media screen and (max-width:760px){
-  .charge-entry{gap:8px;padding:14px}
   #charge{margin-top:16px}
-  #charge .charge-tabs{flex-wrap:nowrap;align-items:stretch;margin-block:16px}
-  #charge .charge-tabs button{min-width:0;font-size:15px;white-space:normal;flex:1;padding:8px 3px}
+  :is(#charge,#phoneOptions) .charge-tabs{flex-wrap:nowrap;align-items:stretch;margin-block:16px}
+  :is(#charge,#phoneOptions) .charge-tabs button{min-width:0;font-size:15px;white-space:normal;flex:1;padding:8px 3px}
   .charge-chart{padding:10px}
   #charge .charge-row{padding:9px 7px}
   .charge-key,.charge-line{font-size:16px;gap:6px}
@@ -66,4 +61,21 @@ footer .holding-mark{width:142px;height:auto;position:absolute;left:0;top:50%;tr
   footer{font-size:14px;padding-inline-end:88px;gap:4px}
   footer .holding-mark{width:88px}
 }
-@media print{#charge .charge-links,.charge-entry{display:none}.charge-chart{break-inside:avoid;print-color-adjust:exact}}
+@media print{#charge .charge-links{display:none}.charge-chart{break-inside:avoid;print-color-adjust:exact}}
+
+#phoneOptions .charge-tabs button{font-size:var(--caption);min-height:48px;cursor:pointer;border-radius:11px}
+#phoneOptions .charge-tabs button[aria-pressed=true]{background:var(--cta);color:var(--cta-text)}
+#phoneOptions .charge-tabs button:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+#metrichelp .charge-caption{margin-top:12px;text-align:start}
+.charge-reference{display:inline-block;color:var(--accent);margin:14px 0;text-underline-offset:5px;font-size:var(--caption)}
+@media screen and (max-width:760px){
+  #phoneOptions .charge-tabs button{font-size:15px;min-height:58px}
+}
+@media screen and (min-width:1180px){
+  #cards{display:flex;flex-wrap:wrap;justify-content:center}
+  #cards .example{flex:0 0 calc((100% - 54px)/4);min-width:0}
+}
+@media screen and (min-width:681px) and (max-width:1179px){
+  #cards .example:last-child:nth-child(3n+1){grid-column:2}
+}
+@media print{.charge-reference{display:none}}
