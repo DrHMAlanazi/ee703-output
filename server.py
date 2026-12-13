@@ -34,7 +34,7 @@ class Handler(BaseHTTPRequestHandler):
     def do_GET(self):
         if self.path=='/course-outline.pdf':
             return self.reply(200,Path('course-outline.pdf').read_bytes(),'application/pdf')
-        if self.path in ('/theme.css','/studio.css','/checks.css','/checks.js','/study.js','/charts.js','/lab.css','/lab.js','/plex-400.woff2','/plex-600.woff2','/plex-700.woff2','/FONT-LICENSE.txt'):
+        if self.path in ('/focus.js','/focus.css','/guidance.js','/theme.css','/studio.css','/checks.css','/checks.js','/study.js','/charts.js','/lab.css','/lab.js','/plex-400.woff2','/plex-600.woff2','/plex-700.woff2','/FONT-LICENSE.txt'):
             file=Path(self.path[1:])
             return self.reply(200,file.read_bytes(),{'.css':'text/css','.js':'application/javascript','.woff2':'font/woff2','.txt':'text/plain'}[file.suffix])
         if self.path=='/health':return self.reply(200,b'{"ok":true}')

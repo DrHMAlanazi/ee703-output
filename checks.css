@@ -1,6 +1,10 @@
 /* Verification plots inherit the active display theme. */
 #verifyPane{min-width:0;overflow-wrap:anywhere}
 #verifyPane bdi{unicode-bidi:isolate;white-space:normal}
+#verifyPane #vvManual,#verifyPane .vvCompare{margin-top:22px;padding-top:18px;border-top:1px solid var(--line)}
+#verifyPane #vvManual h3,#verifyPane .vvCompare h3{margin:0 0 6px;font-size:17px}
+#vvManual>small{display:block;margin:6px 0 12px;line-height:1.7}
+#vvManual .inline{display:flex;flex-wrap:wrap;align-items:center;gap:12px}
 #vvStatus{margin-inline-start:10px;color:var(--muted)}
 #verifyPane .vvMeta{color:var(--muted);font-size:14px;line-height:1.9}
 #verifyPane .vvHeading{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-block:15px 8px;flex-wrap:wrap}
@@ -36,7 +40,7 @@
 .vvGuess output{display:block;unicode-bidi:plaintext}
 #verifyPane .vvOutside{color:var(--amber)}
 #verifyPane .vvOK{color:var(--accent)}
-.vvEntry{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,135px),1fr));gap:8px}
+.vvEntry{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,165px),1fr));gap:8px}
 .vvEntry label{margin:6px 0;min-width:0}
 #vvVerdict{margin-top:12px}
 @media(max-width:420px){#verifyPane .vvMeasure{padding-inline-start:10px}#verifyPane .vvMeasure p{font-size:14px}#verifyPane .vvEntry label{font-size:14px}#vvManual button{font-size:14px;padding:10px 12px;min-width:0}}

@@ -31,7 +31,7 @@ window.drawVerification=()=>{
  if(el.childElementCount&&evidence){drawChart();return}
  // Verification controls do not change the model or the optimization inputs.
  el.oninput=e=>e.stopPropagation()
- el.innerHTML='<button type="button" id="vvRun" class="primary">'+icon('play')+'تحقّق من النموذج</button><span role="status" id="vvStatus"></span><div id="vvOutput"></div>'
+ el.innerHTML='<button type="button" id="vvRun" class="primary" aria-controls="vvOutput">'+icon('play')+'شغّل اختبار النموذج</button><span role="status" id="vvStatus"></span><div id="vvOutput"></div>'
  $('vvRun').onclick=conduct
 }
 async function conduct(){
@@ -73,10 +73,10 @@ async function conduct(){
   out.innerHTML=`<p class="vvMeta">${intro}</p>`+
    (chart?.length?chartPanel(c):'')+
    (preview?manualPanel(c):'')+
-   `<div class="vvCompare"><h3>${sample.stochastic?'كيف يقارن المتوسط بالمرجع؟':'كيف تقارن القيمة بالمرجع؟'}</h3>`+
+   `<div class="vvCompare"><h3><bdi dir="ltr" lang="en">Validation</bdi></h3><p>${sample.stochastic?'قارن متوسط كل مخرج بقياس مستقل أجري في الظروف نفسها.':'قارن ناتج المعادلة بقيمة مستقلة عند المدخلات نفسها.'}</p>`+
    metrics.map(m=>comparison(m,c)).join('')+
    (sample.stochastic?`<small>كل فترة ثقة بمستوى ${b(num(sample.confidence*100)+'%')} تخص متوسط مخرج واحد. توافقها مع مرجع لا يثبت مطابقة النموذج للواقع.</small>`:'')+
-   (metrics.some(m=>m.reference==null)?'<p class="vvMeta">يمكنك إدخال متوسط مرجعي من قياس خارجي أسفل الصفحة ثم إعادة الفحص.</p>':'')+'</div>'
+   (metrics.some(m=>m.reference==null)?'<p class="vvMeta">إذا توفّر قياس مستقل، أدخله في خانة المرجع أعلاه ثم أعد الاختبار.</p>':'')+'</div>'
   if(chart?.length)setupChart()
   if(preview)setupManual(c)
  }catch(err){
@@ -115,8 +115,9 @@ function comparison(m,c){
 function chartPanel(c){
  const chain=isChain(c)
  const options=chain?c.matrix.map((_,i)=>'الحالة '+i):Object.keys(c.states)
- return `<div class="vvHeading"><h3>${chain?'احتمال الحالة عبر الخطوات':'مسار الحالة عبر الزمن'}</h3>`+
+ return `<div class="vvHeading"><h3><bdi dir="ltr" lang="en">Verification</bdi></h3>`+
  (options.length>1?`<select aria-label="الحالة المعروضة" id="vvState">${options.map((s,i)=>`<option value="${i}">${esc(s)}</option>`).join('')}</select>`:b(options[0]))+'</div>'+
+ `<p>${chain?'كيف يتغيّر احتمال الحالة عبر الخطوات؟':'كيف تتغيّر حالة النظام مع كل حدث؟'}</p>`+
  `<p class="vvLegend"><i class="vvDot"></i>${chain?'المحاكاة <i class="vvRef0"></i> الحل التحليلي':'مسار واحد · الحالة قبل كل حدث'}</p>`+
  '<div id="vvCanvas" dir="ltr"></div>'+
  `<label class="vvScrub"><span id="vvReadout" aria-live="polite"></span><input id="vvRange" aria-label="${chain?'رقم الخطوة':'ترتيب الحدث'}" dir="ltr" type="range" min="0" max="${chart.length-1}" value="0" ${chart.length<2?'hidden':''}></label>`+
@@ -173,11 +174,11 @@ function drawChart(){
  }
 }
 function manualPanel(c){
- return `<details id="vvManual"><summary>تتبّع يدوي ومقارنة الأحداث</summary>
- <p>ابدأ بالزمن صفر. أضف أصغر مدة متبقية إلى زمن الخطوة السابقة. عند التساوي، اختر أول حدث في ترتيب القواعد. إذا وصلت إلى نهاية القياس عند ${b(num(c.warmup+c.duration))}، اختر نهاية القياس.</p>
- <small>المدد المتبقية أدناه مسحوبة للمسار المعروض. هامش المطابقة الزمني ${b(tolerance)} من وحدة الزمن.</small>
+ return `<div id="vvManual" role="group" aria-labelledby="vvManualTitle"><h3 id="vvManualTitle"><bdi dir="ltr" lang="en">Manual Trace</bdi></h3>
+ <p>ما الحدث التالي ومتى سيقع؟ ابدأ من الصفر، وأضف أقصر مدة متبقية إلى الوقت الحالي. عند التعادل اختر الحدث الأسبق في قائمة الأحداث.</p>
+ <small>إذا بلغ الوقت ${b(num(c.warmup+c.duration))} أو تجاوزه، اختر «نهاية القياس» وأدخل وقت النهاية. نسمح بفارق زمني قدره ${b(tolerance)}.</small>
  <div id="vvRows"></div><div class="inline"><button id="vvAdd">＋ خطوة أخرى</button><button id="vvCheck" class="primary">قارن التتبّع</button></div>
- <p id="vvVerdict" role="status"></p></details>`
+ <p id="vvVerdict" role="status"></p></div>`
 }
 function setupManual(c){
  const rows=$('vvRows'),trace=evidence.trace
@@ -192,13 +193,13 @@ function setupManual(c){
   if(!r)return
   invalidate()
   const clocks=r.clocks.map((v,j)=>b(c.events[j].name+' = '+(v==null?'—':Number(v.toPrecision(10))))).join(' · ')
-  rows.insertAdjacentHTML('beforeend',`<div class="vvGuess"><strong>الخطوة ${i+1}</strong> · ${pairs(r.before)}
-   <p>المدد المتبقية ${clocks}</p><div class="vvEntry"><label>الحدث المتوقع<select><option value="">اختر الحدث</option>${options}<option value="-1">نهاية القياس</option></select></label>
-   <label>الزمن التراكمي<input dir="ltr" type="number" step="any" min="0"></label></div><output></output></div>`)
+  rows.insertAdjacentHTML('beforeend',`<div class="vvGuess" role="group" aria-label="الخطوة ${i+1}"><strong>الخطوة ${i+1}</strong> · ${pairs(r.before)}
+   <p>المدد المتبقية ${clocks}</p><div class="vvEntry"><label><bdi dir="ltr" lang="en">Next Event</bdi><select><option value="">اختر الحدث</option>${options}<option value="-1">نهاية القياس</option></select></label>
+   <label><bdi dir="ltr" lang="en">Simulation Clock</bdi><input dir="ltr" type="number" step="any" min="0" placeholder="وقت وقوع الحدث"></label></div><output></output></div>`)
   $('vvAdd').hidden=rows.childElementCount===trace.length
  }
  rows.oninput=invalidate
- $('vvAdd').onclick=addStep
+ $('vvAdd').onclick=()=>{addStep();rows.lastElementChild?.querySelector('select')?.focus()}
  $('vvCheck').onclick=()=>{
   const answers=Array.from(rows.children,(block,i)=>{
    const r=trace[i],event=block.querySelector('select').value,raw=block.querySelector('input').value

@@ -87,11 +87,11 @@ function showTestInputs(){
  const el=$('testInputs')
  el.replaceChildren()
  if(!names.length)return
- el.innerHTML='<h3>قيم الاختبار</h3><p>ثبّت هذه القيم للتحقق فقط. يمكنك تغييرها في التجارب وتحديد نطاقها في التحسين.</p><div class="grid"></div>'
+ el.innerHTML='<h3><bdi dir="ltr" lang="en">Test Inputs</bdi></h3><p>اختر قيمة واحدة لكل متغيّر لاختبار النموذج. يمكنك تجربة قيم أخرى في المرحلة التالية.</p><div class="grid"></div>'
  names.forEach(k=>{
   const d=c.variables[k]
   const l=document.createElement('label')
-  l.innerHTML='<bdi>'+esc(k)+'</bdi> '+(d?' · <bdi>['+fmt(d[0])+', '+fmt(d[1])+']</bdi>':' · رمز في المعادلة')+'<input type="number" dir="ltr" step="any">'
+  l.innerHTML='<bdi dir="ltr">'+esc(k)+'</bdi> '+(d?' · <bdi dir="ltr">['+fmt(d[0])+', '+fmt(d[1])+']</bdi>':' · رمز في المعادلة')+'<input type="number" dir="ltr" step="'+(d?.[2]==='int'?'1':'any')+'">'
   const n=l.querySelector('input')
   n.value=checkValues[k]??d?.[0]??1
   n.oninput=()=>{checkValues[k]=n.value===''?null:+n.value;dirty('check')}
@@ -117,8 +117,8 @@ function designFields(c){
   defs.push({k,low:d[0],hi:d[1],type:d[2],v:val})
  }
  for(const [k,v] of Object.entries(c.constants))defs.push({k,v})
- if(mode==='events')defs.push({k:'duration',t:'مدة القياس',v:c.duration},{k:'warmup',t:'التهيئة',v:c.warmup})
- if(mode==='markov')defs.push({k:'steps',t:'عدد الخطوات',v:c.steps})
+ if(mode==='events')defs.push({k:'duration',t:'Run Length',v:c.duration},{k:'warmup',t:'Warm-up Period',v:c.warmup})
+ if(mode==='markov')defs.push({k:'steps',t:'Number of Steps',v:c.steps})
  return defs
 }
 function getSetting(row,f){return f.t?(row[f.k]??f.v):(row.values[f.k]??f.v)}
@@ -131,9 +131,9 @@ function studyPlan(c){
   for(const row of designRows)for(const k in row.values)if(!fs.some(f=>!f.t&&f.k===k))delete row.values[k]
   return fs
  }
- const base={name:'الأساس',values:{}}
+ const base={name:'الحالة الأساسية',values:{}}
  for(const f of fs)if(f.type)putSetting(base,f,f.v)
- let alt=structuredClone(base);alt.name='البديل ١'
+ let alt=structuredClone(base);alt.name='السيناريو ١'
  const factor=fs.find(f=>f.type&&f.low!==f.hi)||fs.find(f=>!f.type)
  if(kind===5&&c.variables.x&&c.variables.y&&c.constants.demand===100&&c.variables.x[1]===100&&c.variables.y[1]===100){
   base.values={x:50,y:50};alt.values={x:60,y:40}
@@ -153,45 +153,56 @@ function showDesign(){
  if(!Object.keys(c.metrics).length){el.innerHTML=msg('أضف مخرجًا للمقارنة أو انتقل مباشرة إلى التحسين.',true);return}
  const describe=(s,i)=>{
   const changed=fs.filter(f=>i?getSetting(s,f)!==getSetting(designRows[0],f):f.type||designRows.slice(1).some(r=>getSetting(r,f)!==getSetting(s,f)))
-  return changed.length?changed.map(f=>esc(f.t||f.k)+' = '+esc(fmt(getSetting(s,f)))).join(' · '):(i?'نفس قيم الأساس':'قيم النموذج')
+  return changed.length?changed.map(f=>'<bdi dir="ltr">'+esc(f.t||f.k)+' = '+esc(fmt(getSetting(s,f)))+'</bdi>').join(' · '):(i?'القيم مطابقة للحالة الأساسية':'قيم النموذج')
  }
- el.innerHTML='<div class="scenarioList">'+designRows.map((s,i)=>'<details class="scenario" '+(i===1||designRows.length===1?'open':'')+'><summary><span class="caseindex">'+(i?i:'●')+'</span><strong>'+esc(s.name)+'</strong><span dir="auto">'+describe(s,i)+'</span></summary><div class="scFields"></div></details>').join('')+'</div>'+
- '<div class="inline"><button class="link" id="newScenario" '+(designRows.length>=6?'disabled':'')+'>＋ إضافة بديل</button><button class="plain" id="resetDesign">إعادة المقترح</button></div><p class="designNote">التجربة تقيس المخرجات عند القيم المحددة. يجري فحص قيود التحسين في المرحلة السادسة.</p>'
- const summaries=()=>el.querySelectorAll('.scenario summary').forEach((e,i)=>{
-  e.querySelector('strong').textContent=designRows[i].name
-  e.querySelector('span:last-child').innerHTML=describe(designRows[i],i)
+ el.innerHTML='<div class="scenarioList">'+designRows.map((s,i)=>
+  '<div class="scenario" role="group" aria-labelledby="scHeading'+i+(i?' scIndex'+i:'')+'">'+
+  '<div class="scenarioHead"><span class="caseindex" id="scIndex'+i+'">'+(i||'●')+'</span>'+
+  '<strong id="scHeading'+i+'"><bdi dir="ltr" lang="en">'+(i?'Alternative Scenario':'Baseline Scenario')+'</bdi></strong>'+
+  '<span class="scDifference">'+describe(s,i)+'</span></div><div class="scFields"></div></div>').join('')+'</div>'+
+ '<div class="inline"><button class="link" id="newScenario" '+(designRows.length>=6?'disabled':'')+'>＋ أضف سيناريو للمقارنة</button><button class="plain" id="resetDesign">استعادة القيم المقترحة</button></div><p class="designNote">شغّل التجارب لمقارنة النتائج. في المرحلة السادسة يمكنك تحديد هدفك وطلب البحث عن أفضل قرار.</p>'
+ const updateDifferences=()=>el.querySelectorAll('.scDifference').forEach((e,i)=>{
+  e.innerHTML=describe(designRows[i],i)
  })
  el.querySelectorAll('.scFields').forEach((box,i)=>{
   const r=designRows[i]
-  box.innerHTML='<label>اسم '+(i?'البديل':'الحالة الأساسية')+'<input maxlength="65" value="'+esc(r.name)+'"></label><div class="grid"></div>'
-  box.querySelector('input').oninput=e=>{r.name=e.target.value;dirty('design');summaries()}
-  const extra=document.createElement('details')
-  extra.innerHTML='<summary>بقية المعاملات وإعدادات الزمن</summary><div class="grid"></div>'
+  box.innerHTML='<label>'+(i?'اسم السيناريو':'اسم الحالة الأساسية')+'<input dir="auto" maxlength="65" value="'+esc(r.name)+'"></label><div class="grid"></div>'
+  box.querySelector('input').oninput=e=>{r.name=e.target.value;dirty('design')}
+  const extra=document.createElement('div')
+  extra.className='scenarioExtra'
+  extra.innerHTML='<div class="grid"></div>'
   const main=box.querySelector('.grid')
   fs.forEach(f=>{
    const label=document.createElement('label')
-   const bound=f.type&&f.hi!==1e100?' <bdi>['+fmt(f.low)+', '+fmt(f.hi)+']</bdi>':''
-   label.innerHTML='<bdi>'+esc(f.t||f.k)+'</bdi>'+bound+'<input dir="ltr" type="number" step="'+(f.type==='int'?'1':'any')+'">'
+   const bound=f.type&&f.hi!==1e100?' <bdi dir="ltr">['+fmt(f.low)+', '+fmt(f.hi)+']</bdi>':''
+   label.innerHTML='<bdi dir="ltr" lang="en">'+esc(f.t||f.k)+'</bdi>'+bound+'<input dir="ltr" type="number" step="'+(f.type==='int'||(f.t&&f.k==='steps')?'1':'any')+'">'
    const n=label.querySelector('input')
    n.value=getSetting(r,f)
-   n.oninput=()=>{putSetting(r,f,n.value===''?null:+n.value);dirty('design');summaries()}
+   n.oninput=()=>{putSetting(r,f,n.value===''?null:+n.value);dirty('design');updateDifferences()}
    const highlighted=f.type||fs.length<=2||designRows.slice(1).some(r=>getSetting(r,f)!==getSetting(designRows[0],f))
    if(highlighted)main.append(label)
    else extra.querySelector('.grid').append(label)
   })
   if(extra.querySelector('input'))box.append(extra)
   if(i){
-   const del=document.createElement('button');del.className='plain remove';del.textContent='حذف هذا البديل'
-   del.onclick=()=>{designRows.splice(i,1);dirty('design');showDesign()}
+   const del=document.createElement('button');del.className='plain remove';del.textContent='حذف هذا السيناريو'
+   del.onclick=()=>{
+    designRows.splice(i,1);dirty('design');showDesign()
+    const names=el.querySelectorAll('.scFields > label input')
+    const nextName=names[i]||$('newScenario')
+    nextName.focus()
+   }
    box.append(del)
   }
  })
  $('newScenario').onclick=()=>{
   let i=designRows.length
-  while(designRows.some(s=>s.name==='بديل '+i))i++
-  const row=structuredClone(designRows[0]);row.name='بديل '+i;designRows.push(row)
+  const name=()=> 'السيناريو '+i.toLocaleString('ar-EG')
+  while(designRows.some(s=>s.name===name()))i++
+  const row=structuredClone(designRows[0]);row.name=name();designRows.push(row)
   dirty('design');showDesign()
-  const all=el.querySelectorAll('.scenario');all.forEach((e,i)=>e.open=i===all.length-1);all[all.length-1].querySelector('input').focus()
+  const added=el.querySelector('.scenario:last-child input')
+  added.focus();added.select()
  }
  $('resetDesign').onclick=()=>{designRows=[];dirty('design');showDesign()}
 }
@@ -202,7 +213,7 @@ async function runStudy(){
   const c=studyInput(false)
   studyPlan(c)
   if(designRows.some(s=>!s.name.trim()||[...Object.values(s.values),...['duration','warmup','steps'].filter(k=>k in s).map(k=>s[k])].some(x=>!Number.isFinite(x))))throw Error('أكمل اسم كل سيناريو وقيمه.')
-  if(new Set(designRows.map(r=>r.name.trim())).size<designRows.length)throw Error('استخدم اسمًا مختلفًا لكل بديل.')
+  if(new Set(designRows.map(r=>r.name.trim())).size<designRows.length)throw Error('اختر اسمًا مختلفًا لكل سيناريو.')
   setBusy(true,'جارٍ تشغيل السيناريوهات وحساب الفروق…')
   const out=await postModel({...c,_experiment:true,scenarios:designRows})
   if(v!==version||current!=='design'||$('workspace').hidden)return
@@ -218,14 +229,14 @@ function showAnalysis(){
 function finishStudy(){
  if(!studyData)return go('design')
  model=studyInput(false);result={studyOnly:true}
- $('report').innerHTML='<div id="finalStudy"></div>'+evidenceHTML()+section('تفاصيل النموذج والافتراضات',pre(read(false)))
+ $('report').innerHTML='<div id="finalStudy"></div>'+evidenceHTML()+reference('تفاصيل النموذج والافتراضات',pre(read(false)))
  paintStudy($('finalStudy'),true)
  go('results')
 }
 function evidenceHTML(){
  const e=checkEvidence()
  const entries=e?.manual?.filter(v=>v.expectedEvent||v.expectedTime!=null)||[]
- return (studyData?section('إعدادات السيناريوهات',table(['الاسم','القيم','البذرة','عدد التكرارات'],studyData.rows.map(x=>[x.name,x.values,x.seed,x.runs]))):'')+
- (e?section('التحقق من النموذج',table(['المخرج','المتوسط','التحليلي','المرجع'],e.metrics.map(m=>[m.name,m.mean,m.analytic,m.reference]))+
+ return (studyData?reference('إعدادات السيناريوهات',table(['الاسم','القيم','البذرة','عدد التكرارات'],studyData.rows.map(x=>[x.name,x.values,x.seed,x.runs]))):'')+
+ (e?reference('التحقق من النموذج',table(['المخرج','المتوسط','التحليلي','المرجع'],e.metrics.map(m=>[m.name,m.mean,m.analytic,m.reference]))+
  (entries.length?table(['التوقع','الزمن المتوقع','الحدث','الزمن','تطابق'],entries.map(v=>[v.expectedEvent,v.expectedTime,v.actualEvent,v.actualTime,v.match])):'')+'<p>'+esc($('manual').value)+'</p>'):'')
 }

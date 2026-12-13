@@ -130,7 +130,7 @@ function paintStudy(parent,report){
  const names=Object.keys(rows[0].solution.intervals),k=names.includes(studyMetric)?studyMetric:names[0],ratio=ratioKey(k)
  const selected=rows[selection]||rows[0],diff=selected.differences[k],delta=diff[0]
  const relative=ratio?Number((Math.abs(delta)*100).toFixed(2))+' نقطة مئوية':shortNum(Math.abs(delta))
- const head=delta===0?'لم يتغيّر المتوسط':`متوسط ${esc(metricText(k))} ${delta>0?'أعلى':'أقل'} بمقدار ${relative}`
+ const head=!stochastic?(delta===0?'لم تتغيّر القيمة':`${esc(metricText(k))} ${delta>0?'أعلى':'أقل'} بمقدار ${relative}`):delta===0?'لم يتغيّر المتوسط':`متوسط ${esc(metricText(k))} ${delta>0?'أعلى':'أقل'} بمقدار ${relative}`
  parent.innerHTML=`<div class="chartTools"></div><h2 class="verdict">${rows.length===1?'نتيجة الحالة الأساسية':head}</h2><p>${rows.length>1?esc(selected.name)+' مقارنةً بـ'+esc(rows[0].name):esc(metricText(k))}${stochastic&&rows.length>1?' · '+(diff[1]<=0&&diff[2]>=0?'فترة الثقة للفرق تشمل الصفر. يصعب حسم اتجاه الأثر.':'فترة الثقة للفرق لا تشمل الصفر.') :''}</p>`
  const tools=parent.firstElementChild
  metricSwitcher(tools,names,k,m=>{studyMetric=m;paintStudy(parent,report)})
@@ -157,7 +157,7 @@ function paintStudy(parent,report){
   })}],scatter:true,labels:namesX.slice(1),pick:selection-1,xLabel:'البديل مطروحًا منه الأساس',note:stochastic?'فترة ثقة مستقلة لكل مقارنة بطريقة ويلش. لا تشمل تصحيحًا لتعدد المقارنات.':'الإشارة السالبة تعني أن قيمة البديل أقل من الأساس.'})
  }
  uncertainty(parent,selected.solution,k,studyData)
- parent.insertAdjacentHTML('beforeend',section('القيم وفترات الثقة',table(['السيناريو','المتوسط',...(stochastic?['الأدنى','الأعلى']:[]),'الفرق',...(stochastic?['أدنى فرق','أعلى فرق']:[])],rows.map(r=>[r.name,...r.solution.intervals[k].slice(0,stochastic?3:1),...r.differences[k].slice(0,stochastic?3:1)]))))
+ parent.insertAdjacentHTML('beforeend',reference(stochastic?'القيم وفترات الثقة':'قيم السيناريوهات',table(['السيناريو',stochastic?'المتوسط':'القيمة',...(stochastic?['الأدنى','الأعلى']:[]),'الفرق',...(stochastic?['أدنى فرق','أعلى فرق']:[])],rows.map(r=>[r.name,...r.solution.intervals[k].slice(0,stochastic?3:1),...r.differences[k].slice(0,stochastic?3:1)]))))
  if(!report)parent.insertAdjacentHTML('beforeend','<div class="inline studyEnd"><button onclick="go(\'design\')">تعديل التجربة</button><button class="link" onclick="finishStudy()">عرض التقرير دون تحسين</button></div>')
 }
 function paintResults(c,r,key){
@@ -208,8 +208,8 @@ function paintResults(c,r,key){
  }
  if(c.objective&&xs.length)el.insertAdjacentHTML('beforeend',`<p>${esc(c.label1||c.objective)} · <bdi>${esc(c.objective)} = ${shortNum(f.objective)}</bdi>${c.objective2?' &nbsp; | &nbsp; '+esc(c.label2||c.objective2)+' '+tipVal(f.secondary,ratioKey(c.objective2)):''}</p>`)
  if(studyData){
-  const more=document.createElement('details')
-  more.innerHTML='<summary>رسوم التجارب قبل التحسين</summary><div></div>'
+  const more=document.createElement('section')
+  more.innerHTML='<h3>رسوم التجارب قبل التحسين</h3><div></div>'
   el.append(more)
   paintStudy(more.querySelector('div'),true)
  }

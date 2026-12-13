@@ -9,6 +9,9 @@
 <link rel="stylesheet" href="/theme.css">
 <link rel="stylesheet" href="/checks.css">
 <link rel="stylesheet" href="/studio.css">
+<link rel="stylesheet" href="/focus.css">
+<script src="/focus.js" defer></script>
+<script src="/guidance.js" defer></script>
 <script src="/checks.js" defer></script>
 <script src="/charts.js" defer></script>
 <script src="/study.js" defer></script>
@@ -53,13 +56,18 @@
 <div id="cards"></div>
 </div>
 <div id="workspace" hidden>
-<div class="worktop"><button class="plain" onclick="home()" data-i="right">الرئيسية</button><strong id="name"></strong><button class="plain link" id="resume" onclick="run()">تشغيل المثال</button></div>
 <nav id="steps" aria-label="مراحل إعداد النموذج"></nav>
 <div id="pages"><div id="panels"></div>
-<div id="controls"><button class="plain" onclick="back()" data-i="right" id="back">رجوع</button><span id="dots"></span><button class="primary" id="next" onclick="next()">التالي</button><button class="primary" hidden id="run" onclick="run()" data-i="play">تشغيل التحسين</button></div>
+<div id="controls"><button class="plain" onclick="back()" data-i="right" id="back">السابق</button><div class="step-actions">
+<button type="button" class="plain" id="quickSave" data-i="save" title="حفظ النموذج" onclick="save(false)">حفظ النموذج</button>
+<button type="button" class="plain" id="leaveFocus" data-i="exit" title="الخروج من وضع التركيز" onclick="toggleFocus()">الخروج من وضع التركيز</button>
+<button id="focusAgain" class="plain" data-i="expand" title="وضع التركيز" onclick="toggleFocus()">وضع التركيز</button>
+<button class="plain link" id="resume" onclick="run()">تشغيل المثال</button>
+</div><button class="primary" id="next" onclick="next()">التالي</button><button class="primary" hidden id="run" onclick="run()" data-i="play">تشغيل التحسين</button></div>
 </div>
 </div>
 <button id="pageMove" type="button" hidden></button><footer>حامد محمد العنزي <span aria-hidden="true">·</span> <a class="references" href="/course-outline.pdf" download="course-outline.pdf" aria-label="المراجع، تحميل خطة المقرر بصيغة PDF" title="تحميل خطة المقرر (PDF)">المراجع<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg></a></footer>
 </main>
 <dialog id="guide"><button class="icon" onclick="$('guide').close()" aria-label="إغلاق">×</button><h2>كيف تستخدم المحاكي؟</h2><div id="workflow"></div><p>يمكنك إنهاء الدراسة بعد تحليل التجارب، أو إضافة هدف وقيود للبحث عن قرار أفضل.</p><button class="primary" onclick="$('guide').close()">فهمت</button></dialog>
+<dialog id="infoDialog" aria-labelledby="infoTitle"><button class="icon" aria-label="إغلاق" onclick="$('infoDialog').close()">×</button><h2 id="infoTitle"></h2><div id="infoText"></div></dialog>
 </body></html>
