@@ -23,13 +23,17 @@ class Handler(BaseHTTPRequestHandler):
         self.connection.settimeout(10)
     def reply(self,status,data,mime='application/json'):
         self.send_response(status)
-        self.send_header('Content-Type',mime+'; charset=utf-8')
+        self.send_header('Content-Type', mime if mime == 'application/pdf' else mime+'; charset=utf-8')
+        if mime == 'application/pdf':
+            self.send_header('Content-Disposition', 'attachment; filename="course-outline.pdf"')
         self.send_header('Cache-Control','no-store')
         self.send_header('X-Content-Type-Options','nosniff')
         self.send_header('Content-Security-Policy',"default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; object-src 'none'; frame-ancestors 'none'; base-uri 'none'")
         self.send_header('Content-Length',str(len(data)))
         self.end_headers();self.wfile.write(data)
     def do_GET(self):
+        if self.path=='/course-outline.pdf':
+            return self.reply(200,Path('course-outline.pdf').read_bytes(),'application/pdf')
         if self.path in ('/theme.css','/studio.css','/checks.css','/checks.js','/study.js','/charts.js','/lab.css','/lab.js','/plex-400.woff2','/plex-600.woff2','/plex-700.woff2','/FONT-LICENSE.txt'):
             file=Path(self.path[1:])
             return self.reply(200,file.read_bytes(),{'.css':'text/css','.js':'application/javascript','.woff2':'font/woff2','.txt':'text/plain'}[file.suffix])

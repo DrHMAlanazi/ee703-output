@@ -12,19 +12,19 @@ calc:'M4 4h16v16H4zM4 10h16M9 10v10m6-10v10M4 15h16',bars:'M4 20V9h4v11m3 0V4h4v
 const icon=(key,n=19)=>'<svg aria-hidden="true" viewBox="0 0 24 24" width="'+n+'" height="'+n+'" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="'+paths[key]+'"/></svg>'
 document.querySelectorAll('[data-i]').forEach(b=>{b.setAttribute('aria-label',b.textContent);b.insertAdjacentHTML('afterbegin',icon(b.dataset.i))})
 const examples=[
-['ecg','أجهزة طبية','صيانة أجهزة القلب','كم فنيًا نحتاج للحفاظ على توافر ثلاثة أجهزة بنسبة ٨٠٪؟','#057461','#ddf8ef'],
-['sun','طاقة شمسية','تحديد عدد الألواح','كم لوحًا نحتاج لتغطية الحمل مع تغيّر الإشعاع الشمسي؟','#a95c06','#fff1d6'],
-['network','شبكات','سعة منفذ الشبكة','ما أصغر سعة تكفي لقبول ٩٠٪ من الطلبات؟','#5545bf','#eeebff'],
-['flow','ماركوف','حالة الجهاز','ما احتمال أن يعمل الجهاز بعد ٢٤ خطوة؟','#2855b8','#e6eefe'],
-['bolt','طاقة كهربائية','توزيع الأحمال','كيف نوزّع الطلب بين مولّدين بأقل تكلفة؟','#99551d','#fff0e1'],
-['clock','صيانة','أوقات أعطال متغيّرة','كيف يتغير التوافر إذا اختلف توزيع زمن الأعطال؟','#a23f62','#fce5ec']]
+['ecg','أجهزة طبية','صيانة أجهزة القلب','كم فنيًا نحتاج للحفاظ على توافر ثلاثة أجهزة بنسبة ٨٠٪؟'],
+['sun','طاقة شمسية','تحديد عدد الألواح','كم لوحًا نحتاج لتغطية الحمل مع تغيّر الإشعاع الشمسي؟'],
+['network','شبكات','سعة منفذ الشبكة','ما أصغر سعة تكفي لقبول ٩٠٪ من الطلبات؟'],
+['flow','ماركوف','حالة الجهاز','ما احتمال أن يعمل الجهاز بعد ٢٤ خطوة؟'],
+['bolt','طاقة كهربائية','توزيع الأحمال','كيف نوزّع الطلب بين مولّدين بأقل تكلفة؟'],
+['clock','صيانة','أوقات أعطال متغيّرة','كيف يتغير التوافر إذا اختلف توزيع زمن الأعطال؟']]
 let current=0, cases=[], result=null, model=null, version=0,mode='formula',kind=0,started=false, running=false
 const steps=['النمذجة','المحاكاة','التحقق','التجارب','التحليل','التحسين','النتائج']
 const flowText=['عرّف حدود النظام ومدخلاته وقوانين القياس.','اختر معادلات مباشرة أو أحداثًا متقطعة أو انتقالات ماركوف واضبط الزمن والتكرارات.','اختبر حساباتك وقارن المسار الفعلي بتوقعك اليدوي أو بمرجع مستقل.','سمِّ الحالة الأساسية وحدد ما يتغيّر في كل بديل.','قارن الفروق وفترات الثقة وتابع استقرار التقديرات.','حدّد متغيرات القرار وأهدافك وقيودك، أو اكتفِ بنتائج التجارب.','استكشف الرسوم واطبع تقريرك أو احفظ النموذج والبيانات.']
 $('workflow').innerHTML=steps.map((s,i)=>'<div><strong>'+(i+1)+'</strong><div><h3>'+s+'</h3><p>'+flowText[i]+'</p></div></div>').join('')
 function guide(){$('guide').showModal()}
 function cards(){
- $('cards').innerHTML=examples.map(([ic,category,title,desc,tint,pale],i)=>'<button class="example" onclick="begin('+(i+1)+')" style="--t:'+tint+';--p:'+pale+'"><span class="topline"><span class="symbol">'+icon(ic,30)+'</span><small>'+category+'</small></span><strong>'+title+'</strong><p>'+desc+'</p><span class="mini">افتح المثال '+icon('left')+'</span></button>').join('')
+ $('cards').innerHTML=examples.map(([ic,category,title,desc],i)=>'<button class="example" onclick="begin('+(i+1)+')"><span class="topline"><span class="symbol">'+icon(ic,30)+'</span><small>'+category+'</small></span><strong>'+title+'</strong><p>'+desc+'</p><span class="mini">افتح المثال '+icon('left')+'</span></button>').join('')
 
 }
 const section=(name,body)=>'<details><summary>'+name+'</summary>'+body+'</details>'
@@ -66,10 +66,10 @@ const choices=[['formula','calc','حساب مباشر','استخدم معادل�
 const modeButtons=choices.map(([v,ic,h,p])=>'<button class="choice" id="mode-'+v+'" onclick="selectMode(\''+v+'\')"><span class="symbol">'+icon(ic,27)+'</span><strong>'+h+'</strong><p>'+p+'</p></button>').join('')
 const equationHelp=section('كيف أكتب القانون؟','<p>استخدم رموزًا لاتينية فريدة. لحساب تكلفة تزداد كلما ابتعد المتغير عن ٤، سمِّ المخرج cost وأدخل المعادلة التالية. اختبر قيمة للمتغير قبل تعيين حدوده في التحسين.</p><code>(x-4)**2</code><p>يمكنك استخدام الجمع والطرح والضرب والقسمة والأس، والمقارنات والدوال التالية.</p><code>min(a,b)   max(a,b)   abs(x)   sqrt(x)   log(x)   exp(x)   sin(x)   cos(x)   where(x>0,a,b)</code>')
 const panels=[
-[1,'problem','ما المسألة التي تريد حلّها؟','ابدأ باسم واضح يصف القرار. ستحدّد الأرقام والقوانين في الخطوة التالية.',
- '<label>اسم المسألة<input id="title" placeholder="مثال · تحديد عدد الفنيين في قسم الصيانة"></label>'+section('وصف النظام وافتراضاته',words('description','ما الذي يشمله النموذج؟ ما وحدات القياس؟'))+'<div id="context"></div>'],
+[1,'problem','ما النظام الذي تريد نمذجته؟','اختر اسمًا يصف النظام. ستضيف القيم ومعادلات القياس في الخطوات التالية.',
+ '<label>اسم النموذج<input id="title" placeholder="مثال · صيانة أجهزة تخطيط القلب"></label>'+section('وصف النظام وافتراضاته',words('description','ما الذي يشمله النموذج؟ ما وحدات القياس؟'))+'<div id="context"></div>'],
 [1,'known','ما القيم المعروفة؟','أضف القيم الثابتة فقط. اترك الخطوة فارغة إذا لم يحتج نموذجك إلى ثوابت.',
- '<div class="hint" id="knownhint"></div>'+group('constants','إضافة معامل ثابت')+section('مدخلات عشوائية اختيارية','<p>يسحب المختبر عينة مستقلة من كل توزيع في كل تكرار. استخدم قيمًا متسقة في وحداتها.</p>'+group('random','إضافة توزيع'))],
+ '<div class="hint" id="knownhint"></div>'+group('constants','إضافة معامل ثابت')+section('مدخلات عشوائية اختيارية','<p>يسحب المحاكي عينة مستقلة من كل توزيع في كل تكرار. استخدم قيمًا متسقة في وحداتها.</p>'+group('random','إضافة توزيع'))],
 [1,'laws','ماذا تريد أن تقيس؟','أعطِ كل مخرج رمزًا واكتب قانون حسابه. يمكنك استخدام رموز ستحدّدها في المحاكاة أو التحقق.',
  '<div class="hint" id="metrichelp"></div>'+group('metrics','إضافة مخرج')+equationHelp],
 [2,'type','كيف يتغيّر نظامك؟','اختر طريقة واحدة. سنعرض الإعدادات التي تحتاجها هذه الطريقة فقط.',
@@ -79,7 +79,7 @@ const panels=[
 [2,'chain','كيف تنتقل بين الحالات؟','صف واحد لكل حالة. افصل الاحتمالات بفاصلة واجعل مجموع كل صف واحدًا. يبدأ الترقيم من الصفر.',
  '<label>مصفوفة الانتقال<textarea id="matrix" dir="ltr" rows="4" placeholder="0.9,0.1&#10;0.4,0.6"></textarea></label>'+inputs([['initial','الحالة الابتدائية'],['chainSteps','عدد الخطوات']])+'<small>استخدم الرمز state في معادلة المخرج للدلالة على الحالة النهائية.</small>'],
 [2,'experiment','ما مدة التجربة ودقّتها؟','يمكنك البدء بالقيم المقترحة، ثم مراجعة فترات الثقة وحساسية النتائج بعد التشغيل.',
- '<div id="timefields">'+inputs([['duration','مدة القياس'],['warmup','مدة التهيئة قبله']])+'</div>'+inputs([['runs','عدد التكرارات'],['confidence','مستوى الثقة']])+section('ضبط الدقة والبذرة',inputs([['precision','نصف عرض فترة الثقة المطلوب'],['seed','بذرة التوليد']])+'<p>نستخدم عددًا ثابتًا من التكرارات بين ٣٠ و٣٠ ألفًا. يقدّر المختبر عدد التكرارات اللازم لتجربة لاحقة.</p>')+section('تفسير اختيار طريقة المحاكاة',words('mid','ما الذي يدعم هذا الاختيار؟'))],
+ '<div id="timefields">'+inputs([['duration','مدة القياس'],['warmup','مدة التهيئة قبله']])+'</div>'+inputs([['runs','عدد التكرارات'],['confidence','مستوى الثقة']])+section('ضبط الدقة والبذرة',inputs([['precision','نصف عرض فترة الثقة المطلوب'],['seed','بذرة التوليد']])+'<p>نستخدم عددًا ثابتًا من التكرارات بين ٣٠ و٣٠ ألفًا. يقدّر المحاكي عدد التكرارات اللازم لتجربة لاحقة.</p>')+section('تفسير اختيار طريقة المحاكاة',words('mid','ما الذي يدعم هذا الاختيار؟'))],
 [3,'validation','هل يتصرّف النموذج كما توقّعت؟','اختبر حالة واحدة، ثم قارن ما حسبته بالمرجع أو بتسلسل الأحداث.',
  '<div id="testInputs"></div>'+section('أضف قياسًا مرجعيًا للمقارنة',group('references','متوسط مرجعي'))+'<div id="verifyPane"></div>'+section('دوّن خطوات التحقق',words('manual','الحساب اليدوي وحدود التحقق'))],
 [4,'design','ماذا سيتغيّر في التجربة؟','ابدأ بالحالة الأساسية ثم عدّل قيم البدائل. ثبّت بقية العوامل إذا أردت عزل أثر متغيّر واحد.', '<div id="scenarioEditor"></div>'],
@@ -146,7 +146,7 @@ function read(check=true){
  return c
 }
 function fail(e){$('status').innerHTML=msg(e.message,true);window.scrollTo(0,0)}
-function save(full){try{if(full&&!result)throw Error('شغّل المسألة أولًا');let c={...read(false),study:saveStudy()},a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(full?{model:c,result,experiments:studyData,verification:checkEvidence()}:c,null,2)],{type:'application/json'}));a.download=full?'EE703-result.json':'EE703-model.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)}catch(e){fail(e)}}
+function save(full){try{if(full&&!result)throw Error('شغّل النموذج أولًا');let c={...read(false),study:saveStudy()},a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(full?{model:c,result,experiments:studyData,verification:checkEvidence()}:c,null,2)],{type:'application/json'}));a.download=full?'simulation-results.json':'engineering-model.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)}catch(e){fail(e)}}
 $('export').onclick=()=>save(false)
 $('import').onchange=async e=>{try{let c=JSON.parse(await e.target.files[0].text());kind=0;load(c.model||c);e.target.value=''}catch(e){fail(e)}}
 const traceTable=tr=>table(['الزمن','الحدث','الحالة قبله','الساعات قبل القفزة'],tr.map(r=>[r.time,r.event,r.before,r.clocks]))
@@ -217,7 +217,7 @@ function begin(i){
 function switchTo(c){
  started=true;enter()
  $('resume').hidden=!kind
- $('context').innerHTML=kind?'<div class="tint"><h3>'+esc(examples[kind-1][2])+'</h3><p>'+esc(examples[kind-1][3])+'</p><small>عدّل القيم في الخطوات التالية أو شغّل المثال كما هو.</small></div>':'<p>يمكنك حفظ المسألة في أي وقت واستيرادها لاحقًا من جهازك.</p>'
+ $('context').innerHTML=kind?'<div class="tint"><h3>'+esc(examples[kind-1][2])+'</h3><p>'+esc(examples[kind-1][3])+'</p><small>عدّل القيم في الخطوات التالية أو شغّل المثال كما هو.</small></div>':'<p>يمكنك حفظ النموذج في أي وقت واستيراده لاحقًا من جهازك.</p>'
  $('knownhint').textContent=['مثال · إذا كان الطلب ثابتًا، أضف معاملًا بالرمز demand وقيمة 100.','عدد الأجهزة، ومتوسط ساعات التشغيل قبل العطل، ومتوسط ساعات الإصلاح. عند تغيير عدد الأجهزة حدّث أعلى قيمة لحالة الأعطال أيضًا.','قيمة الحمل المطلوب وقدرة اللوح بالواط. حدّد نطاق الإشعاع من المدخلات العشوائية.','معدّل الوصول ومعدّل الخدمة بوحدة زمن واحدة.','تعتمد هذه الحالة على مصفوفة انتقال فقط. تابع دون إضافة معاملات.','الطلب الكلي المطلوب توزيعه بين المولدات.','زمن العطل والإصلاح محددان داخل أحداث المحاكاة.'][kind]
  $('metrichelp').textContent=['مثال · أضف مخرجًا باسم cost واكتب (x-4)**2 . ستحدد قيمة تجريبية للرمز x في التحقق. اترك المخرجات فارغة للانتقال من الحساب المباشر إلى التحسين فقط.','التوافر هو الجزء العامل من الأجهزة، وطول الطابور هو عدد الأجهزة المعطلة التي تنتظر فنيًا.','الهامش هو القدرة المتولدة بعد طرح الحمل. يقيس المخرج الثاني نسبة حالات العجز.','المخرج الأول هو نسبة الوقت دون امتلاء المنفذ. المخرج الثاني متوسط عدد الطلبات في النظام.','الناتج يساوي واحدًا عندما يكون الجهاز سليمًا في نهاية التجربة.','تمثل المعادلة تكلفة المولد الأول مضافًا إليها ضعف مربع حمل المولد الثاني.','يكون الجهاز متاحًا عندما تكون حالة الانشغال صفرًا.'][kind]
  selectMode(c.events.length?'events':c.matrix.length?'markov':'formula',true)
@@ -239,7 +239,7 @@ function route(){return panels.filter(([,id])=>{
 })}
 function summary(){
  const c=read()
- const rows=[['problem','المسألة',c.title],['laws','المخرجات',Object.keys(c.metrics).join(' , ')||'دالة الهدف مباشرة'],['type','طريقة الحساب',choices.find(q=>q[0]===mode)[2]],['bounds','متغيرات القرار',Object.entries(c.variables).map(([k,v])=>k+' ∈ ['+v[0]+', '+v[1]+']').join(' · ')||'تقييم ثابت'],['goal',c.sense==='min'?'تصغير':'تعظيم',c.objective]]
+ const rows=[['problem','النموذج',c.title],['laws','المخرجات',Object.keys(c.metrics).join(' , ')||'دالة الهدف مباشرة'],['type','طريقة الحساب',choices.find(q=>q[0]===mode)[2]],['bounds','متغيرات القرار',Object.entries(c.variables).map(([k,v])=>k+' ∈ ['+v[0]+', '+v[1]+']').join(' · ')||'تقييم ثابت'],['goal',c.sense==='min'?'تصغير':'تعظيم',c.objective]]
  if(c.objective2)rows.push(['limit',c.label2||'الحد الإلزامي',c.objective2+(c.sense2==='max'?' ≥ ':' ≤ ')+c.threshold])
  if(c.constraints.length)rows.push(['limit','القيود',c.constraints.join('  /  ')])
  $('summary').innerHTML=rows.map(([to,k,v])=>'<div class="stepsum"><div><small>'+esc(k)+'</small><strong dir="auto">'+esc(v)+'</strong></div><button class="plain link" onclick="go(\''+to+'\')">تعديل</button></div>').join('')
@@ -255,7 +255,7 @@ function progress(){
  return (k?'<i class="'+(done?'done':'')+'"></i>':'')+'<button class="'+(on?'on':done?'done':'')+'" aria-current="'+(on?'step':'false')+'" onclick="jump('+(k+1)+')"><strong>'+(done?'✓':k+1)+'</strong>'+s+'</button>'}).join('')
  $('next').hidden=['review','optChoice'].includes(current)
  $('run').hidden=current!=='review'
- $('next').innerHTML=(current==='design'?'شغّل التجارب':current==='results'?'مسألة جديدة':seq[i+1]?.[0]!==stage?'إلى '+steps[stage]:'التالي')+icon('left')
+ $('next').innerHTML=(current==='design'?'شغّل التجارب':current==='results'?'نموذج جديد':seq[i+1]?.[0]!==stage?'إلى '+steps[stage]:'التالي')+icon('left')
  $('back').innerHTML=icon('right')+(current==='problem'?'الرئيسية':'السابق')
  $('resume').hidden=!kind||stage>=3
  document.body.dataset.stage=stage
@@ -280,7 +280,7 @@ function go(id){
  try{
  if(id==='review')summary()
  if(id==='results')$('results').querySelector('.sub').dataset.title=$('title').value
- $('name').textContent=$('title').value||'مسألة جديدة'
+ $('name').textContent=$('title').value||'نموذج جديد'
  current=id
  for(let [,key] of panels)$(key).hidden=key!==id
  $('status').innerHTML='';$('timefields').hidden=mode!=='events'
@@ -319,7 +319,7 @@ async function next(){
  if(current==='design')return await runStudy()
  if(current==='analysis'&&!studyData)return go('design')
  if(current==='results')return begin(0)
- if(current==='problem'&&!$('title').value.trim())throw Error('سمِّ المسألة حتى تتمكن من تمييزها عند الحفظ.')
+ if(current==='problem'&&!$('title').value.trim())throw Error('أدخل اسمًا للنموذج ليسهل تمييزه عند الحفظ.')
  if(current==='type'&&mode==='formula'&&!symbols('metrics').length)return go('bounds')
  if(current==='type'&&mode!=='formula'&&!symbols('metrics').length){go('laws');throw Error('أضف مخرجًا تريد قياسه في المحاكاة قبل المتابعة.')}
  if(current==='type'&&mode==='markov'&&$('random').children.length)throw Error('تتطلب مصفوفة ماركوف مدخلات ثابتة. عدّل المدخلات في النمذجة أو استخدم الأحداث.')
@@ -347,6 +347,6 @@ function printReport(){
 }
 initStudio()
 $('resume').onclick=()=>run()
-$('title').addEventListener('input',()=>{$('name').textContent=$('title').value||'مسألة جديدة'})
+$('title').addEventListener('input',()=>{$('name').textContent=$('title').value||'نموذج جديد'})
 fetch('/cases.json').then(r=>r.json()).then(data=>{cases=data;cards();$('start').disabled=false}).catch(fail)
 

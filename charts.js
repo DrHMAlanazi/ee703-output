@@ -2,7 +2,7 @@
 'use strict'
 // SVG uses real coordinates, pointwise confidence intervals and a single cursor.
 // Screen and print share the same chart data. No values are sent to a chart vendor.
-const chartTones=['accent','blue','amber','bad']
+const chartTones=['series-one','series-two','amber','bad']
 const metricText=(k)=>({availability:'التوافر',queue:'طول الطابور',risk:'احتمال العجز',margin:'هامش القدرة',acceptance:'الوقت دون امتلاء',uptime:'احتمال التشغيل',cost:'التكلفة'})[k]||k
 const ratioKey=(k)=>['availability','risk','acceptance','uptime'].includes(k)
 function shortNum(v,ratio=false){
