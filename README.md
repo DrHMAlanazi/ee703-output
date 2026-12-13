@@ -20,12 +20,17 @@ Two technicians meet the first-day target. Three are needed at steady state. Sta
 
 Try changing only the first-day threshold to 0.75, 0.812 or 0.99. The expected outcomes are one technician, three technicians and no feasible staffing level, respectively. All cases use synthetic teaching inputs.
 
-## Four stages
+## Seven stages
 
-1. **Model.** Define boundaries, units, constants and output equations. Add probability distributions or a discrete-time transition matrix when appropriate.
-2. **Simulate.** For event models, specify initial states, clock laws, enabling conditions and simultaneous updates. Inspect a trace and choose a measurement horizon, warm-up and replication count. Algebraic models can skip events.
-3. **Optimize.** Set the decision names, integer or real domains, bounds and objective direction. The optional second target acts as a hard lower or upper bound. Enter constraints as nonnegative residuals or individual comparisons using `>=`, `<=` or `==`.
-4. **Review.** Check feasibility, compare alternatives and inspect confidence intervals, convergence, cost and applicable analytical benchmarks. Save the model to repeat the experiment.
+1. **Modeling.** Define boundaries, assumptions, constants, random inputs and output equations.
+2. **Simulation.** Choose direct evaluation, a discrete-time Markov chain or a discrete-event system. Specify initial values, clocks, event rules and horizon. Set replications, seed and precision for stochastic models.
+3. **Verification and validation.** Freeze sample decisions, inspect clock order and compare a manual trace with a reproducible path. Contrast each mean with an analytical or user-supplied reference if available. Matching a simulated trajectory does not establish external validity.
+4. **Experimental design.** Edit the fixed baseline and up to five alternatives. Change one factor to isolate its effect. Further controls are folded away, including time horizon and warm-up where applicable. Suggested scenarios are editable.
+5. **Output analysis.** Select an output and compare scenario means, differences from baseline and convergence. For independent replications, intervals for the difference use Welch's method, separately for each comparison, without multiplicity adjustment. Ratios are presented as percentages and their changes in percentage points in the bundled examples.
+6. **Optimization (optional).** Enter decision bounds, types, a primary objective, optional second performance limit and signed or comparison constraints. You can also skip the search and proceed to a comparison report. Experiments evaluate fixed inputs, independent of optimization constraints.
+7. **Results and reporting.** Explore the alternatives and analytical steady state where available. Read a point by hovering, tapping or using arrow keys. Print the plots or download the full JSON including experiments and any verification evidence. Reimport the model to reproduce runs.
+
+Dark mode is the default. The header switch remembers the selected appearance on this device. The browser keeps native scrolling. The floating arrow scrolls down by a fraction of the screen or returns to the top at the end.
 
 The solver reevaluates the model for each candidate. For stochastic runs it reuses a seed across candidates, then changes the seed to check the selected decision. Where the engine computes an analytical mean for the measurement window, that mean determines the score.
 
@@ -36,6 +41,7 @@ From the repository root, use Docker with Linux containers. These commands publi
 ```sh
 docker build -t ee703-output .
 docker run --rm ee703-output python verify.py
+docker run --rm ee703-output python test_experiments.py
 docker run --rm -p 127.0.0.1:8080:8080 ee703-output
 ```
 
@@ -64,6 +70,17 @@ for threshold in (0.75, 0.80, 0.812, 0.99):
     decision = result["solution"]["x"] if result["feasible"] else "infeasible"
     print(threshold, decision)
 ```
+
+To compare the baseline and alternative without optimization, run the following after loading the cases.
+
+    from experiments import experiment
+    out = experiment({**cases[1], "scenarios": [
+        {"name": "Baseline", "values": {"k": 1}},
+        {"name": "Alternative", "values": {"k": 2}},
+    ]})
+    print(out["rows"][1]["differences"]["availability"])
+
+Set the JSON flag `_experiment` to true for the same comparison at `POST /solve`. The first row is always the reference. The calculation uses different random streams for every scenario, with a separate pair of seeds per row. The result includes the effective seeds, measurement windows, point estimates and lower and upper limits. Deterministic models provide exact contrasts without sampling uncertainty.
 
 The first entry is a blank model. The six examples cover ECG maintenance, solar power margin, router capacity, Markov state transitions, electrical load dispatch and maintenance with Weibull and fixed clocks. The HTTP endpoint `POST /solve` accepts one model object as JSON. Check for an `error` field before reading the result. Set `_preview` to `true` to inspect an event trace at the lower decision bounds.
 

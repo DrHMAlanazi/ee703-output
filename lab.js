@@ -18,15 +18,14 @@ const examples=[
 ['flow','ماركوف','حالة الجهاز','ما احتمال أن يعمل الجهاز بعد ٢٤ خطوة؟','#2855b8','#e6eefe'],
 ['bolt','طاقة كهربائية','توزيع الأحمال','كيف نوزّع الطلب بين مولّدين بأقل تكلفة؟','#99551d','#fff0e1'],
 ['clock','صيانة','أوقات أعطال متغيّرة','كيف يتغير التوافر إذا اختلف توزيع زمن الأعطال؟','#a23f62','#fce5ec']]
-let expanded=false, current=0, cases=[], result=null, model=null, version=0,mode='formula',kind=0,started=false, running=false
-const steps=['النمذجة','المحاكاة','التحسين','النتائج']
-const flowText=['سمِّ المسألة وحدّد المعاملات وما تريد قياسه.','اختر حسابًا مباشرًا أو انتقالات محددة أو أحداثًا تتغيّر مع الزمن.','حدّد المتغيّرات وحدودها، ثم الهدف الأساسي والحد الإلزامي إن وُجد.','راجع القرار مع البدائل ومقدار تحقق كل قيد ونتيجة التحقق المستقل.']
+let current=0, cases=[], result=null, model=null, version=0,mode='formula',kind=0,started=false, running=false
+const steps=['النمذجة','المحاكاة','التحقق','التجارب','التحليل','التحسين','النتائج']
+const flowText=['عرّف حدود النظام ومدخلاته وقوانين القياس.','اختر معادلات مباشرة أو أحداثًا متقطعة أو انتقالات ماركوف واضبط الزمن والتكرارات.','اختبر حساباتك وقارن المسار الفعلي بتوقعك اليدوي أو بمرجع مستقل.','سمِّ الحالة الأساسية وحدد ما يتغيّر في كل بديل.','قارن الفروق وفترات الثقة وتابع استقرار التقديرات.','حدّد متغيرات القرار وأهدافك وقيودك، أو اكتفِ بنتائج التجارب.','استكشف الرسوم واطبع تقريرك أو احفظ النموذج والبيانات.']
 $('workflow').innerHTML=steps.map((s,i)=>'<div><strong>'+(i+1)+'</strong><div><h3>'+s+'</h3><p>'+flowText[i]+'</p></div></div>').join('')
 function guide(){$('guide').showModal()}
-function showMore(){expanded=!expanded;cards()}
 function cards(){
- $('cards').innerHTML=examples.slice(0,expanded?6:3).map(([ic,category,title,desc,tint,pale],i)=>'<button class="example" onclick="begin('+(i+1)+')" style="--t:'+tint+';--p:'+pale+'"><span class="topline"><span class="symbol">'+icon(ic,30)+'</span><small>'+category+'</small></span><strong>'+title+'</strong><p>'+desc+'</p><span class="mini">افتح المثال '+icon('left')+'</span></button>').join('')
- $('more').innerHTML=(expanded?'عرض أقل':'كل الأمثلة (٦)')+icon(expanded?'right':'left')
+ $('cards').innerHTML=examples.map(([ic,category,title,desc,tint,pale],i)=>'<button class="example" onclick="begin('+(i+1)+')" style="--t:'+tint+';--p:'+pale+'"><span class="topline"><span class="symbol">'+icon(ic,30)+'</span><small>'+category+'</small></span><strong>'+title+'</strong><p>'+desc+'</p><span class="mini">افتح المثال '+icon('left')+'</span></button>').join('')
+
 }
 const section=(name,body)=>'<details><summary>'+name+'</summary>'+body+'</details>'
 function words(id,label){return '<label>'+label+'<textarea rows="3" id="'+id+'"></textarea></label>'}
@@ -65,30 +64,36 @@ function add(key,values=[]){
 function group(key,title){return '<div class="group"><div id="'+key+'"></div><button class="link" onclick="add(\''+key+'\');dirty();$(\''+key+'\').lastChild.querySelector(\'input\').focus()">＋ '+title+'</button></div>'}
 const choices=[['formula','calc','حساب مباشر','استخدم معادلاتك وحدها أو أضف مدخلات عشوائية.'],['events','clock','أحداث عبر الزمن','مثلاً وصول طلب أو تعطل جهاز وبدء إصلاحه.'],['markov','flow','انتقالات ماركوف','احسب احتمال كل حالة بعد عدد محدد من الخطوات.']]
 const modeButtons=choices.map(([v,ic,h,p])=>'<button class="choice" id="mode-'+v+'" onclick="selectMode(\''+v+'\')"><span class="symbol">'+icon(ic,27)+'</span><strong>'+h+'</strong><p>'+p+'</p></button>').join('')
-const equationHelp=section('كيف أكتب القانون؟','<p>استخدم رموزًا لاتينية فريدة. لحساب تكلفة تزداد كلما ابتعد المتغير عن ٤، سمِّ المخرج cost وأدخل المعادلة التالية. عرّف حدود المتغير في خطوة التحسين.</p><code>(x-4)**2</code><p>يمكنك استخدام الجمع والطرح والضرب والقسمة والأس، والمقارنات والدوال التالية.</p><code>min(a,b)   max(a,b)   abs(x)   sqrt(x)   log(x)   exp(x)   sin(x)   cos(x)   where(x>0,a,b)</code>')
+const equationHelp=section('كيف أكتب القانون؟','<p>استخدم رموزًا لاتينية فريدة. لحساب تكلفة تزداد كلما ابتعد المتغير عن ٤، سمِّ المخرج cost وأدخل المعادلة التالية. اختبر قيمة للمتغير قبل تعيين حدوده في التحسين.</p><code>(x-4)**2</code><p>يمكنك استخدام الجمع والطرح والضرب والقسمة والأس، والمقارنات والدوال التالية.</p><code>min(a,b)   max(a,b)   abs(x)   sqrt(x)   log(x)   exp(x)   sin(x)   cos(x)   where(x>0,a,b)</code>')
 const panels=[
 [1,'problem','ما المسألة التي تريد حلّها؟','ابدأ باسم واضح يصف القرار. ستحدّد الأرقام والقوانين في الخطوة التالية.',
  '<label>اسم المسألة<input id="title" placeholder="مثال · تحديد عدد الفنيين في قسم الصيانة"></label>'+section('وصف النظام وافتراضاته',words('description','ما الذي يشمله النموذج؟ ما وحدات القياس؟'))+'<div id="context"></div>'],
 [1,'known','ما القيم المعروفة؟','أضف القيم الثابتة فقط. اترك الخطوة فارغة إذا لم يحتج نموذجك إلى ثوابت.',
  '<div class="hint" id="knownhint"></div>'+group('constants','إضافة معامل ثابت')+section('مدخلات عشوائية اختيارية','<p>يسحب المختبر عينة مستقلة من كل توزيع في كل تكرار. استخدم قيمًا متسقة في وحداتها.</p>'+group('random','إضافة توزيع'))],
-[1,'laws','ماذا تريد أن تقيس؟','أعطِ كل مخرج رمزًا واكتب قانون حسابه. يمكنك استخدام رموز ستحدّدها في المحاكاة أو التحسين.',
+[1,'laws','ماذا تريد أن تقيس؟','أعطِ كل مخرج رمزًا واكتب قانون حسابه. يمكنك استخدام رموز ستحدّدها في المحاكاة أو التحقق.',
  '<div class="hint" id="metrichelp"></div>'+group('metrics','إضافة مخرج')+equationHelp],
 [2,'type','كيف يتغيّر نظامك؟','اختر طريقة واحدة. سنعرض الإعدادات التي تحتاجها هذه الطريقة فقط.',
  '<div class="choices">'+modeButtons+'</div><div id="modehint"></div>'],
 [2,'state','ما الحالات الممكنة؟','لكل حالة رقم ابتدائي وأعلى قيمة مسموحة. الحد الأدنى صفر.',group('states','إضافة حالة')],
 [2,'rules','ما الذي يغيّر الحالة؟','حدّد وقت كل حدث وكيف تتغيّر الحالة عند وقوعه.',group('events','إضافة حدث')+section('دليل الساعات وشروط التفعيل','<p>أدخل معدلًا غير سالب للساعة الأسية أو مدة موجبة للثابتة. يحتاج ويبل إلى مقياس وشكل. يصبح الحدث نشطًا عندما يكون الشرط موجبًا. احتفظ بأسماء فريدة، وافصل التحديثات بفاصلة منقوطة.</p><code>q=q+1; busy=1</code><p>تحتفظ الساعات غير الأسية المفعّلة بزمنها المتبقي. للأحداث المتزامنة أولوية ترتيب الصفوف.</p>')],
 [2,'chain','كيف تنتقل بين الحالات؟','صف واحد لكل حالة. افصل الاحتمالات بفاصلة واجعل مجموع كل صف واحدًا. يبدأ الترقيم من الصفر.',
- '<label>مصفوفة الانتقال<textarea id="matrix" dir="ltr" rows="4" placeholder="0.9,0.1&#10;0.4,0.6"></textarea></label>'+inputs([['initial','الحالة الابتدائية'],['steps','عدد الخطوات']])+'<small>استخدم الرمز state في معادلة المخرج للدلالة على الحالة النهائية.</small>'],
+ '<label>مصفوفة الانتقال<textarea id="matrix" dir="ltr" rows="4" placeholder="0.9,0.1&#10;0.4,0.6"></textarea></label>'+inputs([['initial','الحالة الابتدائية'],['chainSteps','عدد الخطوات']])+'<small>استخدم الرمز state في معادلة المخرج للدلالة على الحالة النهائية.</small>'],
 [2,'experiment','ما مدة التجربة ودقّتها؟','يمكنك البدء بالقيم المقترحة، ثم مراجعة فترات الثقة وحساسية النتائج بعد التشغيل.',
- '<div id="timefields">'+inputs([['duration','مدة القياس'],['warmup','مدة التهيئة قبله']])+'</div>'+inputs([['runs','عدد التكرارات'],['confidence','مستوى الثقة']])+section('ضبط الدقة والمقارنة النظرية',inputs([['precision','نصف عرض فترة الثقة المطلوب'],['seed','بذرة التوليد']])+group('references','متوسط مرجعي')+'<p>نستخدم عددًا ثابتًا من التكرارات بين ٣٠ و٣٠ ألفًا. يقدّر المختبر عدد التكرارات اللازم لتجربة لاحقة.</p>')+section('تفسير اختيار طريقة المحاكاة',words('mid','ما الذي يدعم هذا الاختيار؟'))],
-[3,'bounds','ما الذي يمكنك تغييره؟','أدخل أسماء متغيرات القرار ونطاقها. استخدم الأعداد الصحيحة للمعدّات والأفراد والقيم المستمرة للكميات القابلة للتجزئة.',
+ '<div id="timefields">'+inputs([['duration','مدة القياس'],['warmup','مدة التهيئة قبله']])+'</div>'+inputs([['runs','عدد التكرارات'],['confidence','مستوى الثقة']])+section('ضبط الدقة والبذرة',inputs([['precision','نصف عرض فترة الثقة المطلوب'],['seed','بذرة التوليد']])+'<p>نستخدم عددًا ثابتًا من التكرارات بين ٣٠ و٣٠ ألفًا. يقدّر المختبر عدد التكرارات اللازم لتجربة لاحقة.</p>')+section('تفسير اختيار طريقة المحاكاة',words('mid','ما الذي يدعم هذا الاختيار؟'))],
+[3,'validation','هل يتصرّف النموذج كما توقّعت؟','اختبر حالة واحدة، ثم قارن ما حسبته بالمرجع أو بتسلسل الأحداث.',
+ '<div id="testInputs"></div>'+section('أضف قياسًا مرجعيًا للمقارنة',group('references','متوسط مرجعي'))+'<div id="verifyPane"></div>'+section('دوّن خطوات التحقق',words('manual','الحساب اليدوي وحدود التحقق'))],
+[4,'design','ماذا سيتغيّر في التجربة؟','ابدأ بالحالة الأساسية ثم عدّل قيم البدائل. ثبّت بقية العوامل إذا أردت عزل أثر متغيّر واحد.', '<div id="scenarioEditor"></div>'],
+[5,'analysis','ما أثر التغيير؟','', '<div id="analysisPane"></div>'],
+[6,'optChoice','هل تريد البحث عن قرار أفضل؟','يمكنك استكشاف حدود القرار أو الانتقال مباشرة إلى تقرير المقارنة.',
+ '<div class="choices duo"><button class="choice" onclick="go(&quot;bounds&quot;)"><span class="symbol">'+icon('flow',26)+'</span><strong>تحسين القرار</strong><p>حدّد نطاق البحث والهدف والقيود.</p></button><button class="choice" onclick="finishStudy()"><span class="symbol">'+icon('bars',26)+'</span><strong>تقرير التجارب فقط</strong><p>اعرض المقارنة كما هي دون بحث عن حل أمثل.</p></button></div>'],
+[6,'bounds','ما الذي يمكنك تغييره؟','أدخل أسماء متغيرات القرار ونطاقها. استخدم الأعداد الصحيحة للمعدّات والأفراد والقيم المستمرة للكميات القابلة للتجزئة.',
  '<div id="tokens"></div>'+group('variables','متغير قرار')+'<small>لتقييم سيناريو ثابت يمكنك المتابعة دون إضافة متغيرات.</small>'],
-[3,'goal','ما الهدف الأساسي؟','اختر تصغير قيمة أو تعظيمها. اضغط على أي رمز لاستخدامه في الهدف.',
+[6,'goal','ما الهدف الأساسي؟','اختر تصغير قيمة أو تعظيمها. اضغط على أي رمز لاستخدامه في الهدف.',
  '<div id="chips" class="inline"></div><div class="inline"><label>الاتجاه<select id="sense"><option value="min">أقل قيمة</option><option value="max">أعلى قيمة</option></select></label><label style="flex:2">معادلة الهدف<input dir="ltr" placeholder="cost" id="objective"></label></div><label>اسم الهدف في التقرير<input id="label1" placeholder="التكلفة"></label>'+equationHelp],
-[3,'limit','هل لديك حدّ إلزامي؟','يمكن تحسين الهدف الأول وحده، أو اشتراط حد أدنى أو أعلى لمقياس آخر قبل مقارنة البدائل.',
+[6,'limit','هل لديك حدّ إلزامي؟','يمكن تحسين الهدف الأول وحده، أو اشتراط حد أدنى أو أعلى لمقياس آخر قبل مقارنة البدائل.',
  '<label class="tint"><input type="checkbox" id="dual">تفعيل هدف ثانٍ بحد إلزامي</label><div id="second" hidden><label>اسم الهدف الثاني<input id="label2" placeholder="التوافر"></label><div class="grid"><label>المقياس<input id="objective2" dir="ltr" placeholder="availability"></label><label>شرط القبول<select id="sense2"><option value="max">لا يقل عن ≥</option><option value="min">لا يتجاوز ≤</option></select></label><label>الحد الإلزامي<input type="number" step="any" id="threshold"></label></div><small>إذا كانت المعادلة تقيس نسبة بين صفر وواحد، أدخل 0.8 لتمثيل ٨٠٪.</small></div>'+section('قيود إضافية','<p>اكتب مقارنة مباشرة أو تعبيرًا يجب أن يكون غير سالب.</p><code>x + y >= demand</code>'+group('constraints','إضافة قيد'))],
-[3,'review','هل أنت جاهز للتشغيل؟','راجع إعداداتك قبل أن يقارن المختبر البدائل.', '<div id="summary"></div><div id="precheck">'+section('تتبّع يدوي قبل التشغيل','<p>توقّع أول حدث عند الحدود الدنيا للقرارات، ثم قارن حسابك بمسار تجريبي مستقل.</p>'+words('manual','الحساب اليدوي')+inputs([['guessTime','وقت أول حدث']])+'<label>اسم الحدث<input id="guessName" dir="ltr"></label><button id="preview">تحقّق من التوقع</button><div id="trace"></div>')+'</div>'],
-[4,'results','نتيجة المسألة','', '<div class="actions"><button onclick="save(true)">تنزيل النتائج</button><button onclick="printReport()">طباعة التقرير</button></div><div id="report"></div>'+section('تفسير القرار وتقييم النموذج',words('defense','الافتراضات وحدود التطبيق')+words('final','متى يتغير القرار؟'))]
+[6,'review','هل أنت جاهز للتشغيل؟','راجع إعداداتك قبل البحث عن أفضل قرار.', '<div id="summary"></div>'],
+[7,'results','تقرير القرار','', '<div id="report"></div><div class="actions downloads"><button onclick="save(true)">'+icon('save')+'تنزيل البيانات</button><button onclick="printReport()">'+icon('print')+'طباعة التقرير</button></div>'+section('تفسير القرار وتقييم النموذج',words('defense','الافتراضات وحدود التطبيق')+words('final','متى يتغير القرار؟'))]
 ]
 $('panels').innerHTML=panels.map(([stage,id,h,p,html])=>'<section hidden id="'+id+'"><div class="sub"></div><h2>'+h+'</h2><p class="intro">'+p+'</p>'+html+'</section>').join('')
 
@@ -97,14 +102,20 @@ const esc=x=>String(x??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replac
 const fmt=x=>typeof x==='number'?Number(x.toPrecision(7)):typeof x==='boolean'?(x?'نعم':'لا'):x==null?'—':typeof x==='object'?JSON.stringify(x,(k,v)=>typeof v==='number'?+v.toPrecision(6):v):x
 const pre=x=>'<pre>'+esc(JSON.stringify(x,null,2))+'</pre>',msg=(x,w=false)=>'<div class="notice '+(w?'warn':'')+'">'+esc(x)+'</div>'
 const table=(headers,rows)=>'<div class="table"><table><thead><tr>'+headers.map(x=>'<th>'+esc(x)+'</th>').join('')+'</tr></thead><tbody>'+rows.map(row=>'<tr>'+row.map(x=>'<td>'+esc(fmt(x))+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>'
-const numbers=['duration','warmup','steps','initial','runs','confidence','precision','seed','threshold']
+const numbers=['duration','warmup','chainSteps','initial','runs','confidence','precision','seed','threshold']
 const strings=['title','description','sense','objective','sense2','objective2','label1','label2','manual','mid','defense','final']
-function dirty(){version++;result=null;$('report').innerHTML='';$('status').innerHTML='';$('trace').innerHTML=''}
-$('pages').oninput=e=>{if(!['defense','final','manual','mid','guessName','guessTime'].includes(e.target.id))dirty()}
+function dirty(scope='core'){
+ version++;result=null;model=null;$('report').innerHTML='';$('status').innerHTML=''
+ if(scope!=='goal'&&current!=='bounds'&&current!=='goal'&&current!=='limit'||scope==='reset')clearStudy(scope)
+}
+$('pages').oninput=e=>{
+ if(['defense','final','manual','mid'].includes(e.target.id)||e.target.closest('#verifyPane,#testInputs,#scenarioEditor,#analysisPane,#report'))return
+ dirty(e.target.closest('#goal,#limit')?'goal':'core')
+}
 $('dual').onchange=()=>$('second').hidden=!$('dual').checked
 function load(c){
- dirty();c={...cases[0],threshold:.8,sense2:'max',label1:'الهدف الأول',label2:'الهدف الثاني',...c}
- for(let k of [...numbers,...strings])$(k).value=c[k]??''
+ dirty('reset');c={...cases[0],threshold:.8,sense2:'max',label1:'الهدف الأول',label2:'الهدف الثاني',...c}
+ for(let k of [...numbers,...strings])$(k).value=c[k==='chainSteps'?'steps':k]??''
  $('dual').checked=!!c.objective2;$('dual').onchange()
  $('matrix').value=c.matrix.map(r=>r.join(',')).join('\n')
  for(let k in fields){
@@ -113,15 +124,15 @@ function load(c){
   else if(k==='constraints'){for(let g of c.constraints)add(k,[g])}
   else for(let [name,v] of Object.entries(c[k]||{}))add(k,[name,...(Array.isArray(v)?v:[v])])
  }
- $('guessTime').value='';$('guessName').value='';switchTo(c)
+ initStudy(c);switchTo(c)
 }
 function num(s){if(String(s).trim()===''||!Number.isFinite(+s))throw Error('أكمل القيم العددية');return +s}
 function read(check=true){
  const c={}
  for(let k of strings)c[k]=$(k).value.trim()
- for(let k of numbers)c[k]=k==='threshold'&&!$('dual').checked?0:num($(k).value)
+ for(let k of numbers)c[k==='chainSteps'?'steps':k]=k==='threshold'&&!$('dual').checked?0:num($(k).value)
  if(!$('dual').checked)c.objective2=''
- if(check&&(!c.objective||($('dual').checked&&!c.objective2)))throw Error('أدخل معادلة كل هدف في المرحلة الثالثة')
+ if(check&&(!c.objective||($('dual').checked&&!c.objective2)))throw Error('أدخل معادلة كل هدف في مرحلة التحسين')
  c.matrix=mode!=='markov'?[]:$('matrix').value.trim().split('\n').filter(x=>x.trim()).map(r=>r.split(',').map(x=>x.trim()))
  for(let k in fields){
   if(mode!=='events'&&(k==='events'||k==='states')){c[k]=k==='events'?[]:{};continue}
@@ -135,39 +146,14 @@ function read(check=true){
  return c
 }
 function fail(e){$('status').innerHTML=msg(e.message,true);window.scrollTo(0,0)}
-function save(full){try{if(full&&!result)throw Error('شغّل المسألة أولًا');let c=read(false),a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(full?{model:c,result}:c,null,2)],{type:'application/json'}));a.download=full?'EE703-result.json':'EE703-model.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)}catch(e){fail(e)}}
+function save(full){try{if(full&&!result)throw Error('شغّل المسألة أولًا');let c={...read(false),study:saveStudy()},a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(full?{model:c,result,experiments:studyData,verification:checkEvidence()}:c,null,2)],{type:'application/json'}));a.download=full?'EE703-result.json':'EE703-model.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)}catch(e){fail(e)}}
 $('export').onclick=()=>save(false)
 $('import').onchange=async e=>{try{let c=JSON.parse(await e.target.files[0].text());kind=0;load(c.model||c);e.target.value=''}catch(e){fail(e)}}
-function plot(points,scatter=false){
- if(points.length<2)return ''
- let X=points.map(p=>p[0]),Y=points.map(p=>p[1]),x=v=>45+500*(v-Math.min(...X))/(Math.max(...X)-Math.min(...X)||1),y=v=>160-135*(v-Math.min(...Y))/(Math.max(...Y)-Math.min(...Y)||1)
- return '<svg class="plot" viewBox="0 0 600 195" dir="ltr"><path d="M40 10V165H560" fill="none" stroke="#8fa4a0"/>'+(scatter?'':'<polyline stroke="#138c76" fill="none" stroke-width="2" points="'+points.map(p=>x(p[0])+','+y(p[1])).join(' ')+'"/>')+points.map(([a,b])=>'<circle cx="'+x(a)+'" cy="'+y(b)+'" r="4" fill="#0c6657"><title>'+fmt(a)+' / '+fmt(b)+'</title></circle>').join('')+'<text x="42" y="186">'+fmt(Math.min(...X))+'</text><text x="550" y="186" text-anchor="end">'+fmt(Math.max(...X))+'</text><text x="44" y="16">'+fmt(Math.max(...Y))+'</text></svg>'
-}
 const traceTable=tr=>table(['الزمن','الحدث','الحالة قبله','الساعات قبل القفزة'],tr.map(r=>[r.time,r.event,r.before,r.clocks]))
 const ar={events:'محاكاة أحداث متقطعة',markov:'انتقالات ماركوف',formula:'قوانين جبرية',sampling:'توليد العينات',replications:'تكرارات مستقلة',analytic:'مقارنة تحليلية',enumeration:'حصر شامل',hybrid:'بحث تفاضلي وتحسين محلي',evolution:'تطور تفاضلي',single:'تقييم ثابت',validation:'تحقق مستقل',integer:'صحيحة',mixed:'مختلطة',continuous:'مستمرة',evaluation:'تقييم فقط',stochastic:'عشوائية',affine:'خطية',general:'عامة','pareto-search':'بحث تقريبي عن جبهة باريتو',MILP:'تحسين خطي'}
-function showComparison(c,r){
- const xs=Object.keys(c.variables), rows=r.candidates
- if(xs.length!==1||rows.length<2||rows.length>12||r.evaluated!==rows.length)return ''
- let key=xs[0], other=!!c.objective2
- const items=rows.slice().sort((a,b)=>a.x[key]-b.x[key])
- const val=a=>other?a.secondary:a.objective
- const max=Math.max(...items.map(val),other?c.threshold:0),min=Math.min(0,...items.map(val),other?c.threshold:0)
- if(max<=min)return ''
- const pct=v=>100*(v-min)/(max-min)
- const label=other?c.label2:c.label1
- return '<div class="comparison"><h3>مقارنة البدائل</h3><p>'+esc(label || 'قيمة الهدف')+(other?' · الخط المتقطع يمثّل الحد الإلزامي':'')+'</p>'+items.map(a=>{
- let start=Math.min(pct(0),pct(val(a))),w=Math.abs(pct(val(a))-pct(0)),chosen=r.feasible&&a.x[key]===r.solution.x[key]
- return '<div class="compare"><bdi>'+esc(key)+' = '+fmt(a.x[key])+'</bdi><div class="track"><div class="level" style="left:'+start+'%;width:'+w+'%;background:'+(a.feasible?(chosen?'#06775f':'#6383e7'):'#b2bccf')+'"></div>'+(other?'<span style="left:'+pct(c.threshold)+'%"></span>':'')+'</div><bdi>'+fmt(val(a))+'</bdi><strong class="'+(chosen?'selected':'')+'">'+(chosen?'المختار':a.feasible?'مستوفٍ':'مستبعد')+'</strong></div>'
- }).join('')+'</div>'
-}
 function render(c,r){
- let f=r.solution, exact=f.exact?.window, out='<h3>'+esc(c.title)+'</h3><p>'+esc(c.description)+'</p>'
- out+=msg(!r.feasible?'لم يثبت وجود قرار مستوفٍ في البحث والتحقق. القيم المعروضة للتشخيص.':r.certified?'قرار مستوفٍ ضمن النموذج والحدود المحددة.':'مرشح مستوفٍ وفق القيم المقدّرة. لا يوجد ضمان للأمثلية العالمية.',!r.feasible||!r.certified)
- const cardsData=Object.entries(f.x).filter(([k])=>k!==c.objective&&k!==c.objective2)
- cardsData.push([c.label1||c.objective,f.objective])
- if(c.objective2)cardsData.push([c.label2||c.objective2,f.secondary])
- out+='<div class="grid">'+cardsData.map(([k,v])=>'<div>'+esc(k)+'<bdi class="big">'+esc(fmt(v))+'</bdi></div>').join('')+'</div>'
- out+=showComparison(c,r)
+ const f=r.solution,exact=f.exact?.window
+ let out='<div id="visualReport"></div>'
  out+=section('كيف اختار المحرك الحل؟','<p>'+r.plan.map(k=>ar[k]||k).join(' ← ')+'</p><p>'+r.structure.map(k=>ar[k]||k).join(' · ')+' · عدد البدائل '+r.evaluated+' · الزمن بالثواني '+fmt(r.seconds)+'</p>')
  if(!r.converged)out+=msg('البحث تقريبي أو توقف قبل تأكيد التقارب. افحص الحدود وزد دقة البحث قبل الاعتماد.',true)
  if(r.applied_constraints.length)out+=section('هوامش القيود',table(['القيد','الهامش','مستوفى'],r.applied_constraints.map((g,i)=>[g,f.residuals[i],(c.objective2&&i===f.residuals.length-1)?secondaryOK(c,f):f.residuals[i]>=-1e-7])))
@@ -175,32 +161,29 @@ function render(c,r){
  if(f.threshold_supported==null&&!f.exact&&r.seed&&c.objective2&&f.intervals[c.objective2]){let [,lo,hi]=f.intervals[c.objective2];if(lo<=c.threshold&&hi>=c.threshold)out+=msg('فترة الثقة تشمل الحد الإلزامي. لا تكفي النتيجة لإثبات الالتزام الإحصائي.',true)}
  if(f.threshold_supported===false)out+=msg('التقدير وحده لا يثبت تحقق الحد. راجع فترة الثقة وزد عدد التكرارات.',true)
  if(f.exact)out+='<p>اعتمد القرار على المتوسط التحليلي للفترة المحددة. استُخدمت عينة مستقلة للتحقق.</p>'
- if(r.steady&&Object.keys(r.steady).length)out+='<div class="hint"><strong>عند التشغيل المستمر</strong><p>أفضل قرار بين البدائل المفحوصة</p><bdi>'+Object.entries(r.steady).map(([k,v])=>esc(k)+' = '+fmt(v)).join(', ')+'</bdi></div>'
  out+=section('المخرجات والتحقق',table(['المخرج','متوسط التحقق','الأدنى','الأعلى','التحليلي','المستقر','الخطأ المطلق'],Object.entries(f.intervals).map(([k,v])=>[k,v[0],r.seed?v[1]:null,r.seed?v[2]:null,exact?.metrics[k],f.exact?.steady?.metrics[k],r.errors[k]])))
  if(r.seed)out+='<p>مستوى الثقة '+fmt(c.confidence*100)+'٪ لكل مخرج على حدة. البذرة المستقلة '+r.seed+' . القرار المبني على متوسط عينة لا يضمن تحقق القيد احتماليًا.</p>'
  if(r.tests.length)out+=section('فحص المولد والتوزيعات',table(['المتغير','المتوسط النظري','التجريبي','الانحراف النظري','التجريبي','KS p','الارتباط'],r.tests.map(t=>[t.name,t.expected,t.mean,t.theoretical_sd,t.sd,t.KS,t.lag])))
- if(f.convergence)for(let k in f.intervals)out+=section('التقارب • '+esc(k),plot(f.convergence.map(z=>[z.n,z.values[k][0]]))+table(['التكرارات','المتوسط','الأدنى','الأعلى'],f.convergence.map(z=>[z.n,...z.values[k]]))+'<p>عدد التكرارات التقديري لتجربة لاحقة عند الدقة المختارة '+f.suggested[k]+'</p>')
+ if(f.convergence)for(let k in f.intervals)out+=section('التقارب • '+esc(k),table(['التكرارات','المتوسط','الأدنى','الأعلى'],f.convergence.map(z=>[z.n,...z.values[k]]))+'<p>عدد التكرارات التقديري لتجربة لاحقة عند الدقة المختارة '+f.suggested[k]+'</p>')
  if(r.pilot.length)out+=section('حساسية التهيئة والمدة','<p>تجربة استطلاعية حتى ٣٠٠ تكرار. قارن المتوسطات والفواصل قبل اعتماد التشغيل المستقر. زيادة التهيئة تغيّر سؤال التجربة إذا كان المطلوب يوم التشغيل الأول.</p>'+table(['التهيئة','المدة','المخرج','المتوسط','الأدنى','الأعلى'],r.pilot.flatMap(z=>Object.entries(z.values).map(([k,v])=>[z.warmup,z.duration,k,...v]))))
  if(f.trace.length)out+=section('تتبع الحالة',c.matrix.length?table(['الخطوة','التحليلي','التجريبي'],f.trace.map(a=>[a.step,a.exact,a.simulation])):traceTable(f.trace))
- out+=section('الطرق والبدائل وتكلفة البحث',table(['الطريقة','الهدف الأول','مستوفى','اكتمال'],r.methods.map(x=>[ar[x.method]||x.method,x.objective,x.feasible,x.success]))+table(['القرار','الهدف الأول','الهدف الثاني','مستوفى','الأحداث أو الخطوات'],r.candidates.map(a=>[a.x,a.objective,a.secondary,a.feasible,a.events]))+'<p>تطور أفضل هدف أول حسب ترتيب الفحص. يعرض الجدول حتى ١٠٠ بديل.</p>'+plot(r.history.filter(z=>z.best!==null).map(z=>[z.index,z.best])))
+ out+=section('الطرق والبدائل وتكلفة البحث',table(['الطريقة','الهدف الأول','مستوفى','اكتمال'],r.methods.map(x=>[ar[x.method]||x.method,x.objective,x.feasible,x.success]))+table(['القرار','الهدف الأول','الهدف الثاني','مستوفى','الأحداث أو الخطوات'],r.candidates.map(a=>[a.x,a.objective,a.secondary,a.feasible,a.events]))+'<p>تطور أفضل هدف أول حسب ترتيب الفحص. يعرض الجدول حتى ١٠٠ بديل.</p>')
  out+=section('تفاصيل النموذج والافتراضات',pre(c))
- $('report').innerHTML=out
+ $('report').innerHTML=out+evidenceHTML()
+ paintResults(c,r)
 }
-async function run(preview=false){
- if(running)return;running=true;let v=version
+async function run(){
+ if(running)return
+ const v=version,from=current
  try{
- let c=read(!preview);if(preview&&!c.events.length)throw Error('أضف أحداثًا قبل التتبع')
- $('run').disabled=$('preview').disabled=true;window.scrollTo(0,0);$('status').innerHTML=msg('جارٍ حساب النموذج والتحقق من المدخلات…')
- let response=await fetch('/solve',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({...c,_preview:preview})}),r=await response.json()
- if(v!==version)return
- if(!response.ok||r.error)throw Error(translateError(r.error))
- $('status').innerHTML=''
- if(preview){let a=r.trace[0];$('trace').innerHTML=($('guessTime').value?msg(Math.abs(+$('guessTime').value-a.time)<1e-5&&$('guessName').value.trim()===a.event?'التوقع صحيح':'راجع أصغر ساعة مفعلة وحالة النظام'):'' )+pre(r.inputs)+traceTable(r.trace)}
- else{model=c;result=r;render(c,r);go('results')}
- }catch(e){fail(e)}finally{running=false;$('run').disabled=$('preview').disabled=false}
+  const c=read()
+  setBusy(true,'جارٍ فحص البدائل واختبار القرار…')
+  const response=await postModel(c)
+  if(v!==version||from!==current||$('workspace').hidden)return
+  model=c;result=response;render(c,response);go('results')
+ }catch(e){if(v===version)fail(e)}finally{setBusy(false)}
 }
-$('preview').onclick=()=>run(true);$('run').onclick=()=>run()
-
+$('run').onclick=()=>run()
 function secondaryOK(c,f){return f.residuals.at(-1)>=-32*Number.EPSILON*Math.max(1,Math.abs(c.threshold),Math.abs(f.secondary))}
 function translateError(m=''){
  if(m.includes('positive run length'))return 'أضف مخرجًا واحدًا على الأقل في النمذجة وتحقّق من مدة القياس والحالات والأحداث.'
@@ -219,6 +202,7 @@ function translateError(m=''){
  return 'راجع المعادلات وحدود المدخلات. '+m
 }
 function home(){
+ delete document.body.dataset.stage
  $('home').hidden=false;$('workspace').hidden=true;$('export').hidden=true;$('open').hidden=false;$('status').innerHTML=''
  if(started){$('continue').hidden=false;$('try').hidden=true}
  window.scrollTo(0,0)
@@ -235,7 +219,7 @@ function switchTo(c){
  $('resume').hidden=!kind
  $('context').innerHTML=kind?'<div class="tint"><h3>'+esc(examples[kind-1][2])+'</h3><p>'+esc(examples[kind-1][3])+'</p><small>عدّل القيم في الخطوات التالية أو شغّل المثال كما هو.</small></div>':'<p>يمكنك حفظ المسألة في أي وقت واستيرادها لاحقًا من جهازك.</p>'
  $('knownhint').textContent=['مثال · إذا كان الطلب ثابتًا، أضف معاملًا بالرمز demand وقيمة 100.','عدد الأجهزة، ومتوسط ساعات التشغيل قبل العطل، ومتوسط ساعات الإصلاح. عند تغيير عدد الأجهزة حدّث أعلى قيمة لحالة الأعطال أيضًا.','قيمة الحمل المطلوب وقدرة اللوح بالواط. حدّد نطاق الإشعاع من المدخلات العشوائية.','معدّل الوصول ومعدّل الخدمة بوحدة زمن واحدة.','تعتمد هذه الحالة على مصفوفة انتقال فقط. تابع دون إضافة معاملات.','الطلب الكلي المطلوب توزيعه بين المولدات.','زمن العطل والإصلاح محددان داخل أحداث المحاكاة.'][kind]
- $('metrichelp').textContent=['يمكنك تخطي هذه الخطوة إذا كنت ستكتب دالة الهدف مباشرة.','التوافر هو الجزء العامل من الأجهزة، وطول الطابور هو عدد الأجهزة المعطلة التي تنتظر فنيًا.','الهامش هو القدرة المتولدة بعد طرح الحمل. يقيس المخرج الثاني نسبة حالات العجز.','المخرج الأول هو نسبة الوقت دون امتلاء المنفذ. المخرج الثاني متوسط عدد الطلبات في النظام.','الناتج يساوي واحدًا عندما يكون الجهاز سليمًا في نهاية التجربة.','تمثل المعادلة تكلفة المولد الأول مضافًا إليها ضعف مربع حمل المولد الثاني.','يكون الجهاز متاحًا عندما تكون حالة الانشغال صفرًا.'][kind]
+ $('metrichelp').textContent=['مثال · أضف مخرجًا باسم cost واكتب (x-4)**2 . ستحدد قيمة تجريبية للرمز x في التحقق. اترك المخرجات فارغة للانتقال من الحساب المباشر إلى التحسين فقط.','التوافر هو الجزء العامل من الأجهزة، وطول الطابور هو عدد الأجهزة المعطلة التي تنتظر فنيًا.','الهامش هو القدرة المتولدة بعد طرح الحمل. يقيس المخرج الثاني نسبة حالات العجز.','المخرج الأول هو نسبة الوقت دون امتلاء المنفذ. المخرج الثاني متوسط عدد الطلبات في النظام.','الناتج يساوي واحدًا عندما يكون الجهاز سليمًا في نهاية التجربة.','تمثل المعادلة تكلفة المولد الأول مضافًا إليها ضعف مربع حمل المولد الثاني.','يكون الجهاز متاحًا عندما تكون حالة الانشغال صفرًا.'][kind]
  selectMode(c.events.length?'events':c.matrix.length?'markov':'formula',true)
  for(const el of document.querySelectorAll('#panels details'))el.open=false
  for(const id of ['random','constraints','references'])if($(id).children.length)$(id).closest('details').open=true
@@ -244,7 +228,7 @@ function switchTo(c){
 function selectMode(m,initial=false){
  mode=m
  for(let [v] of choices){let b=$('mode-'+v);b.classList.toggle('chosen',v===m);b.setAttribute('aria-pressed',String(v===m))}
- $('modehint').innerHTML='<div class="hint">'+({formula:'لن تحتاج إلى إدخال حالات أو أحداث. ننتقل إلى تصميم التجربة عند وجود مدخلات عشوائية، وإلا نتابع إلى التحسين.',events:'ستحدّد الحالة الابتدائية، ثم توقيت الأحداث وكيف تُحدّث الحالة.',markov:'سنقارن تكرار الحالة النهائية بالاحتمال النظري المستخرج من المصفوفة.'})[m]+'</div>'
+ $('modehint').innerHTML='<div class="hint">'+({formula:'لن تحتاج إلى إدخال حالات أو أحداث. تحقّق من قيمة المعادلة، ثم قارن البدائل.',events:'ستحدّد الحالة الابتدائية، ثم توقيت الأحداث وكيف تُحدّث الحالة.',markov:'سنقارن تكرار الحالة النهائية بالاحتمال النظري المستخرج من المصفوفة.'})[m]+'</div>'
  if(!initial){dirty();progress()}
 }
 function route(){return panels.filter(([,id])=>{
@@ -259,7 +243,7 @@ function summary(){
  if(c.objective2)rows.push(['limit',c.label2||'الحد الإلزامي',c.objective2+(c.sense2==='max'?' ≥ ':' ≤ ')+c.threshold])
  if(c.constraints.length)rows.push(['limit','القيود',c.constraints.join('  /  ')])
  $('summary').innerHTML=rows.map(([to,k,v])=>'<div class="stepsum"><div><small>'+esc(k)+'</small><strong dir="auto">'+esc(v)+'</strong></div><button class="plain link" onclick="go(\''+to+'\')">تعديل</button></div>').join('')
- $('precheck').hidden=mode!=='events'
+
 }
 function progress(){
  const seq=route(),i=seq.findIndex(q=>q[1]===current)
@@ -267,13 +251,14 @@ function progress(){
  const stage=seq[i][0],sub=seq.filter(q=>q[0]===stage),j=sub.findIndex(q=>q[1]===current)
  $(current).querySelector('.sub').textContent=steps[stage-1]+(sub.length===1?'':'   /   '+(j+1)+' من '+sub.length)
  $('dots').innerHTML=sub.map((_,k)=>'<i class="'+(k===j?'on':'')+'"></i>').join('')
- $('steps').innerHTML=steps.map((s,k)=>{const done=k+1<stage,on=k+1===stage
- return (k?'<i class="'+(k<stage?'done':'')+'"></i>':'')+'<button class="'+(on?'on':done?'done':'')+'" aria-current="'+(on?'step':'false')+'" onclick="jump('+(k+1)+')"><strong>'+(done?'✓':k+1)+'</strong>'+s+'</button>'}).join('')
- $('next').hidden=current==='review'
+ $('steps').innerHTML=steps.map((s,k)=>{const done=k+1<stage&&(k===2?!!checkEvidence():k===3||k===4?!!studyData:k===5?!!result&&!result.studyOnly:true),on=k+1===stage
+ return (k?'<i class="'+(done?'done':'')+'"></i>':'')+'<button class="'+(on?'on':done?'done':'')+'" aria-current="'+(on?'step':'false')+'" onclick="jump('+(k+1)+')"><strong>'+(done?'✓':k+1)+'</strong>'+s+'</button>'}).join('')
+ $('next').hidden=['review','optChoice'].includes(current)
  $('run').hidden=current!=='review'
- $('next').innerHTML=(current==='results'?'مسألة جديدة':seq[i+1]?.[0]!==stage?'إلى '+steps[stage]:'التالي')+icon('left')
+ $('next').innerHTML=(current==='design'?'شغّل التجارب':current==='results'?'مسألة جديدة':seq[i+1]?.[0]!==stage?'إلى '+steps[stage]:'التالي')+icon('left')
  $('back').innerHTML=icon('right')+(current==='problem'?'الرئيسية':'السابق')
  $('resume').hidden=!kind||stage>=3
+ document.body.dataset.stage=stage
 }
 function suggestDecisions(){
  const used=new Set(['min','max','abs','sqrt','exp','log','sin','cos','where','state',...symbols('random'),...symbols('constants'),...symbols('metrics'),...symbols('states'),...symbols('variables')])
@@ -294,6 +279,7 @@ function symbols(key){return Array.from($(key).children,r=>r.querySelector('inpu
 function go(id){
  try{
  if(id==='review')summary()
+ if(id==='results')$('results').querySelector('.sub').dataset.title=$('title').value
  $('name').textContent=$('title').value||'مسألة جديدة'
  current=id
  for(let [,key] of panels)$(key).hidden=key!==id
@@ -308,20 +294,36 @@ function go(id){
   let names=symbols('metrics')
   $('tokens').innerHTML=names.length?'<p>المخرجات المعرّفة حتى الآن</p><code>'+esc(names.join('  ·  '))+'</code>':'';suggestDecisions()
  }
- progress();window.scrollTo(0,0)
+ progress()
+ if(id==='validation'){showTestInputs();drawVerification()}
+ if(id==='design')showDesign()
+ if(id==='analysis')showAnalysis()
+ window.scrollTo(0,0)
+ requestAnimationFrame(placeMove)
+
  }catch(e){fail(e)}
 }
 function jump(stage){
- if(stage===4&&!result)return go('review')
+ if(stage===7&&!result&&current==='review')return run()
+ if(stage===7&&!result){
+  if(studyData)return finishStudy()
+  if(kind&&model===null&&$('objective').value.trim())return run()
+  return go('design')
+ }
+ if(stage===5&&!studyData)return go('design')
  let target=route().find(q=>q[0]===stage);if(target)go(target[1])
 }
-function back(){let list=route(),i=list.findIndex(q=>q[1]===current);if(i<=0)home();else go(list[i-1][1])}
-function next(){
+function back(){if(current==='results'&&result?.studyOnly)return go('analysis');let list=route(),i=list.findIndex(q=>q[1]===current);if(i<=0)home();else go(list[i-1][1])}
+async function next(){
  try{
+ if(current==='design')return await runStudy()
+ if(current==='analysis'&&!studyData)return go('design')
  if(current==='results')return begin(0)
  if(current==='problem'&&!$('title').value.trim())throw Error('سمِّ المسألة حتى تتمكن من تمييزها عند الحفظ.')
+ if(current==='type'&&mode==='formula'&&!symbols('metrics').length)return go('bounds')
  if(current==='type'&&mode!=='formula'&&!symbols('metrics').length){go('laws');throw Error('أضف مخرجًا تريد قياسه في المحاكاة قبل المتابعة.')}
  if(current==='type'&&mode==='markov'&&$('random').children.length)throw Error('تتطلب مصفوفة ماركوف مدخلات ثابتة. عدّل المدخلات في النمذجة أو استخدم الأحداث.')
+
  if(current==='laws'&&Array.from($('metrics').children).some(row=>!row.querySelectorAll('input')[1].value.trim()))throw Error('أكمل معادلة المخرج أو احذف الصف الفارغ.')
  if(current==='experiment'&&(!Number.isInteger(+$('runs').value)||+$('runs').value<30||+$('runs').value>30000||+$('confidence').value<=.5||+$('confidence').value>=1))throw Error('اختر عددًا صحيحًا من ٣٠ إلى ٣٠ ألف تكرار، ومستوى ثقة بين ٠٫٥ و١ دون الطرفين.')
  if(current==='bounds'&&Object.values(read(false).variables).some(([a,b,t])=>a>b||(t==='int'&&(!Number.isInteger(a)||!Number.isInteger(b)))))throw Error('راجع حدود القرار ونوعه. الحد الأدنى لا يتجاوز الأعلى، والحدود الصحيحة لا تقبل كسورًا.')
@@ -334,9 +336,16 @@ function next(){
  }catch(e){fail(e)}
 }
 function printReport(){
- const closed=Array.from(document.querySelectorAll('#results details:not([open])'))
- closed.forEach(el=>el.open=true);window.addEventListener('afterprint',()=>closed.forEach(el=>el.open=false),{once:true});window.print()
+ const info=document.createElement('div')
+ info.className='printNarrative'
+ info.textContent=[$('title').value,$('description').value,$('defense').value,$('final').value].filter(Boolean).join('\n')
+ $('report').prepend(info)
+ const extras=Array.from(document.querySelectorAll('#report details:not([open])')).filter(a=>a.querySelector('.diagram'))
+ extras.forEach(a=>a.open=true)
+ window.addEventListener('afterprint',()=>{info.remove();extras.forEach(a=>a.open=false)},{once:true})
+ window.print()
 }
+initStudio()
 $('resume').onclick=()=>run()
 $('title').addEventListener('input',()=>{$('name').textContent=$('title').value||'مسألة جديدة'})
 fetch('/cases.json').then(r=>r.json()).then(data=>{cases=data;cards();$('start').disabled=false}).catch(fail)

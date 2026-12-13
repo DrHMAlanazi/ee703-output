@@ -6,7 +6,11 @@ if __name__=='__main__' and 'worker' in sys.argv:
     resource.setrlimit(resource.RLIMIT_AS,(850*1024**2,)*2)
     try:
         from engine import solve,preview
-        c=json.load(sys.stdin);out=preview(c) if c.pop('_preview',False) else solve(c)
+        from experiments import experiment
+        c=json.load(sys.stdin)
+        if c.pop('_preview',False): out=preview(c)
+        elif c.pop('_experiment',False): out=experiment(c)
+        else: out=solve(c)
         print(json.dumps(out,allow_nan=False,default=lambda v:v.item()))
     except Exception as ex:
         print(json.dumps({'error':type(ex).__name__+' '+str(ex)[:190]}))
@@ -26,7 +30,7 @@ class Handler(BaseHTTPRequestHandler):
         self.send_header('Content-Length',str(len(data)))
         self.end_headers();self.wfile.write(data)
     def do_GET(self):
-        if self.path in ('/lab.css','/lab.js','/plex-400.woff2','/plex-600.woff2','/plex-700.woff2','/FONT-LICENSE.txt'):
+        if self.path in ('/theme.css','/studio.css','/checks.css','/checks.js','/study.js','/charts.js','/lab.css','/lab.js','/plex-400.woff2','/plex-600.woff2','/plex-700.woff2','/FONT-LICENSE.txt'):
             file=Path(self.path[1:])
             return self.reply(200,file.read_bytes(),{'.css':'text/css','.js':'application/javascript','.woff2':'font/woff2','.txt':'text/plain'}[file.suffix])
         if self.path=='/health':return self.reply(200,b'{"ok":true}')

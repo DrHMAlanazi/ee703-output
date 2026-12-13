@@ -1,0 +1,43 @@
+/* Verification plots inherit the active display theme. */
+#verifyPane{min-width:0;overflow-wrap:anywhere}
+#verifyPane bdi{unicode-bidi:isolate;white-space:normal}
+#vvStatus{margin-inline-start:10px;color:var(--muted)}
+#verifyPane .vvMeta{color:var(--muted);font-size:14px;line-height:1.9}
+#verifyPane .vvHeading{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-block:15px 8px;flex-wrap:wrap}
+#vvState{margin:0;min-width:90px;width:auto;max-width:100%;padding:6px 10px;font-size:15px}
+#verifyPane .vvLegend{font-size:14px;display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+#vvCanvas{cursor:crosshair;width:100%;margin-top:5px;touch-action:pan-y pinch-zoom}
+#vvCanvas text{fill:var(--muted);font:12px Arial,sans-serif}
+#vvCanvas .vvGrid{stroke:var(--line);stroke-width:1}
+#vvCanvas .vvLine{fill:none;stroke:var(--accent);stroke-width:2.5;stroke-linejoin:round}
+#vvCanvas .vvArea{fill:var(--accent);opacity:.09}
+#vvCanvas .vvTheory{stroke:var(--amber);stroke-width:2;stroke-dasharray:6 4;fill:none}
+#vvCanvas .vvCursor{stroke:var(--muted);stroke-dasharray:3 3}
+#vvCanvas circle{fill:var(--accent);stroke:var(--paper);stroke-width:2}
+#verifyPane .vvScrub{display:block;text-align:center;color:var(--ink);font-size:14px;margin:8px auto;max-width:560px}
+#verifyPane #vvRange{width:100%;cursor:ew-resize;accent-color:var(--accent);height:24px;padding:0;background:transparent;border:none;box-shadow:none}
+#verifyPane .vvMeasure{margin:14px 0 20px;padding-inline-start:16px;border-inline-start:2px solid var(--line)}
+#verifyPane .vvMeasure p{font-size:15px;color:var(--muted);line-height:1.9}
+#verifyPane .vvMeasure p bdi{color:var(--ink)}
+#verifyPane .vvMeasure h4{margin:0 0 6px}
+#verifyPane .vvMeasure code{margin:0 0 8px;padding:0;background:none}
+#verifyPane .vvDot,#verifyPane .vvRef0,#verifyPane .vvRef1{display:inline-block;width:10px;height:10px;vertical-align:middle;margin-inline-end:5px}
+#verifyPane .vvDot{background:var(--accent);border-radius:50%}
+#verifyPane .vvRef0{border:2px solid var(--amber);transform:rotate(45deg)}
+#verifyPane .vvRef1{border:2px solid var(--blue)}
+#verifyPane .vvLegend .vvRef0{margin-inline-start:14px;transform:none;border:0;border-top:2px dashed var(--amber);height:0;width:22px}
+#verifyPane .vvAxis{height:2px;background:var(--line);position:relative;margin:21px auto 13px}
+#verifyPane .vvAxis>div{position:absolute;top:-2px;height:6px;background:var(--accent);border-radius:3px}
+#verifyPane .vvAxis i{position:absolute;top:50%;margin:-7px 0 0 -7px;width:14px;height:14px;border-width:2.5px}
+#verifyPane .vvAxis .vvDot{outline:2px solid var(--paper)}
+#verifyPane .vvTicks{display:flex;justify-content:space-between;gap:8px;color:var(--muted);font:12px Arial,sans-serif;margin-bottom:7px}
+.vvGuess{border-block-start:1px solid var(--line);padding-block:13px}
+#verifyPane .vvGuess p{margin-block:5px;font-size:15px}
+.vvGuess output{display:block;unicode-bidi:plaintext}
+#verifyPane .vvOutside{color:var(--amber)}
+#verifyPane .vvOK{color:var(--accent)}
+.vvEntry{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,135px),1fr));gap:8px}
+.vvEntry label{margin:6px 0;min-width:0}
+#vvVerdict{margin-top:12px}
+@media(max-width:420px){#verifyPane .vvMeasure{padding-inline-start:10px}#verifyPane .vvMeasure p{font-size:14px}#verifyPane .vvEntry label{font-size:14px}#vvManual button{font-size:14px;padding:10px 12px;min-width:0}}
+

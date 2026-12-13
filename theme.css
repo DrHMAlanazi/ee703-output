@@ -1,0 +1,236 @@
+/* The same tokens drive the form, diagrams and print layout. */
+:root {
+  color-scheme: light;
+  --paper: #fff;
+  --ice: #f3f7fb;
+  --ink: #102442;
+  --muted: #506680;
+  --line: #d9e3ef;
+  --field: #fff;
+  --field-border: #7e8ea6;
+  --soft: #f3f7fc;
+  --blue: #3456c9;
+  --blue-soft: #eaf0ff;
+  --accent: #007c68;
+  --accent-soft: #e3f8f2;
+  --amber: #9b5700;
+  --amber-soft: #fff3e2;
+  --bad: #bd2849;
+  --cta: #284bc0;
+  --cta-hover: #163790;
+  --cta-text: #fff;
+  --focus: #4c72e6;
+  --muted-fill: #bccbdf;
+  --shadow: 0 5px 22px #17376708;
+}
+@media screen {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+    --paper: #101e32;
+    --ice: #091422;
+    --ink: #edf4ff;
+    --muted: #a5b8d0;
+    --line: #2a405a;
+    --field: #0b1728;
+    --field-border: #5a7795;
+    --soft: #16283f;
+    --blue: #9dafff;
+    --blue-soft: #1d3055;
+    --accent: #53e6c3;
+    --accent-soft: #113738;
+    --amber: #ffbf69;
+    --amber-soft: #362b21;
+    --bad: #ff979e;
+    --cta: #62e8c9;
+    --cta-hover: #94f7db;
+    --cta-text: #062927;
+    --focus: #7cebd4;
+    --muted-fill: #47607d;
+    --shadow: 0 7px 25px #00000012;
+  }
+  :root:not([data-theme="light"]) .brand svg path:first-child { fill: #243e64; }
+  :root:not([data-theme="light"]) header { background: #0c192a; }
+  :root:not([data-theme="light"]) .hero {
+    background:
+      radial-gradient(ellipse at 22% 61%, #103e62 0, transparent 44%),
+      linear-gradient(115deg, #0b1b33, #142d4d 63%, #132643);
+    box-shadow: inset 0 0 0 1px #284568;
+  }
+  :root:not([data-theme="light"]) .example { --tone: var(--accent); --tint: var(--accent-soft); }
+  :root:not([data-theme="light"]) .example:nth-child(2) { --tone: var(--amber); --tint: #392f22; }
+  :root:not([data-theme="light"]) .example:nth-child(3) { --tone: #c0b0ff; --tint: #292a50; }
+  :root:not([data-theme="light"]) .example:nth-child(4) { --tone: #8dcaff; --tint: #143352; }
+  :root:not([data-theme="light"]) .example:nth-child(5) { --tone: #ffb586; --tint: #402e27; }
+  :root:not([data-theme="light"]) .example:nth-child(6) { --tone: #f6a5c0; --tint: #3d283e; }
+}
+
+/* One vertical scroll surface, except while the native modal is open.
+   No fixed workspace height or nested scroll area on the cards. */
+html {
+  height: auto;
+  min-height: 100%;
+  overflow-y: auto;
+  scroll-padding-block: 16px;
+  background: var(--ice);
+  scrollbar-color: var(--field-border) var(--ice);
+}
+body, main, #home, #workspace, #pages, #panels, #panels > section {
+  height: auto;
+  max-height: none;
+  min-width: 0;
+  overflow: visible;
+}
+body { min-height: 100vh; min-height: 100dvh; }
+main { padding-bottom: max(12px, env(safe-area-inset-bottom)); }
+html:has(dialog:modal) { overflow-y: hidden; }
+dialog {
+  color: var(--ink);
+  width: min(92%, 610px);
+  max-height: min(88vh, calc(100vh - 30px));
+  max-height: min(88dvh, calc(100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom) - 30px));
+  overflow-y: auto;
+  overscroll-behavior-y: contain;
+  padding: clamp(16px, 4vw, 32px);
+}
+dialog::backdrop { background: #030b18a8; }
+dialog .icon { margin-inline-start: 12px; width: 40px; }
+#workflow strong { background: var(--blue-soft); color: var(--blue); }
+#workflow > div:not(:last-child)::before { background: var(--line); }
+#workflow > div > div { min-width: 0; }
+#workflow h3 { margin-bottom: 2px; }
+
+/* Basic surfaces, controls and feedback */
+header, #pages, dialog, button { background: var(--paper); }
+header, #pages, dialog, button, .example, .choice, .mini { border-color: var(--line); }
+header .top { gap: 12px; padding-block: 10px; flex-wrap: wrap; }
+button { transition-property: color, background-color, border-color, box-shadow, transform; }
+.brand { letter-spacing: normal; }
+.brand bdi { background: var(--blue-soft); color: var(--blue); }
+.top .actions { gap: 10px; }
+.top .actions button, #themeToggle { min-height: 43px; }
+#themeToggle {
+  padding: 0;
+  width: 43px;
+  flex-shrink: 0;
+  color: var(--ink);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--soft);
+}
+#themeToggle svg { width: 21px; height: 21px; }
+#themeToggle:hover { color: var(--blue); border-color: var(--blue); background: var(--blue-soft); }
+.hero { overflow: visible; }
+.hero > div, .hero .art, .worktop > * { min-width: 0; }
+.hero h1 { letter-spacing: normal; font-size: clamp(34px, 4vw, 57px); }
+.hero .actions, #panels .actions { flex-wrap: wrap; }
+.hero .start { color: #092f33; background: var(--mint); }
+.hero .start:hover { color: #062929; background: #a1ffe3; }
+.hero .ghost { color: #fff; border-color: #ffffff5e; background: #ffffff06; }
+.hero .ghost:hover { color: #fff; background: #ffffff16; }
+.example { --tone: var(--t); --tint: var(--p); display: flex; flex-direction: column; align-items: stretch; justify-content: flex-start; }
+.example .topline, .example .mini { gap: 8px; }
+.example .topline small, .symbol {
+  color: var(--tone, var(--blue));
+  background: var(--tint, var(--blue-soft));
+}
+.example p { margin-bottom: 18px; }
+.example .mini { color: var(--tone); margin-top: auto; }
+.example:hover, .choice:hover { border-color: var(--tone, var(--blue)); color: var(--ink); }
+.choice.chosen { border-color: var(--accent); background: var(--accent-soft); }
+.choice.chosen::before { background: var(--cta); color: var(--cta-text); }
+.choice.chosen .symbol { background: var(--paper); color: var(--accent); }
+#controls { background: var(--soft); border-end-start-radius: var(--round); border-end-end-radius: var(--round); }
+#dots i { background: var(--muted-fill); }
+#dots i.on { background: var(--accent); }
+button.primary { background: var(--cta); color: var(--cta-text); }
+button.primary:hover { background: var(--cta-hover); color: var(--cta-text); }
+:is(button,summary,[tabindex]):focus-visible, input:focus, textarea:focus, select:focus {
+  outline: 2px solid var(--focus);
+  outline-offset: 3px;
+}
+input, select, textarea { background: var(--field); border-color: var(--field-border); color: var(--ink); }
+input::placeholder, textarea::placeholder { opacity: 1; color: var(--muted); }
+input[type=checkbox], input[type=range] { accent-color: var(--accent); }
+input[type=number] { font-variant-numeric: tabular-nums; }
+textarea { resize: vertical; min-height: 90px; }
+input, select, textarea, label, .row, .grid, .inline, .group, details { min-width: 0; }
+label, #panels h2, #panels h3, p, small, .chip, summary, .tint, .hint { overflow-wrap: anywhere; }
+.inline > label { flex: 1 1 136px; }
+.inline select { min-width: 0; }
+.row button, .icon { background: var(--soft); color: var(--muted); }
+.row button:hover, .icon:hover { color: var(--bad); }
+#events .row, #events .row.fold { background: var(--soft); border-color: var(--line); }
+#events .row > button:not(.event-title), .row > button[aria-label="حذف الصف"] {
+  min-height: 34px;
+  min-width: 34px;
+  margin-top: 0;
+  border: 1px solid var(--line);
+  background: var(--paper);
+}
+#events .row .event-title { color: var(--ink); margin-top: 0; min-height: 44px; }
+#events .row .event-title:hover { color: var(--blue); }
+.event-title bdi, footer, .compare strong { color: var(--muted); }
+.event-title span:first-child { min-width: 0; overflow-wrap: anywhere; }
+.chip, #workflow strong { color: var(--blue); background: var(--blue-soft); }
+.chip { max-width: 100%; min-height: 34px; }
+.chip:hover { color: var(--ink); }
+.sub, .big, summary { color: var(--blue); }
+.hint, .tint, .grid > div, code, pre, th { background: var(--soft); color: var(--ink); }
+code, pre { font-size: .91rem; }
+.notice, .compare .selected { color: var(--accent); }
+.notice { background: var(--accent-soft); }
+.warn { background: var(--amber-soft); color: var(--amber); }
+.track { background: var(--soft); }
+.track span { border-color: var(--ink); }
+.table { width: 100%; max-width: 100%; }
+
+@media (max-width: 850px) {
+  .top .actions { gap: 6px; }
+  .hero h1 { font-size: 35px; }
+}
+@media (max-width: 680px) {
+  header .top { gap: 6px; }
+  .top .actions { gap: 5px; }
+  .top .actions button, #themeToggle { min-height: 40px; }
+  .top .actions .plain, #themeToggle { width: 40px; }
+  .hero h1 { font-size: clamp(27px, 7.7vw, 34px); }
+  .hero button { flex: 1 1 max-content; white-space: normal; }
+  .example p { margin-bottom: 12px; }
+  .row { background: var(--soft); }
+  .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .row input, .row select { padding-inline: 8px; }
+  .row > button[aria-label="حذف الصف"], #events .row > button:not(.event-title) {
+    min-height: 38px; min-width: 38px;
+  }
+  #controls { gap: 8px; }
+  #controls button { min-height: 46px; }
+  #controls #back { flex-shrink: 0; }
+  .worktop button { flex-shrink: 0; }
+  .stepsum { gap: 8px; }
+  footer span { margin-inline: 4px; }
+}
+@media (max-width: 390px) {
+  .top .actions #open:not([hidden]), .top .actions #export:not([hidden]) {
+    font-size: 0;
+    width: 40px;
+    gap: 0;
+  }
+  .top .actions #open svg, .top .actions #export svg { width: 20px; }
+  #dots { display: none; }
+  #controls button { padding-inline: 10px; }
+  .hero .actions { gap: 8px; }
+  .hero button { padding-inline: 9px; gap: 6px; }
+  .library, .worktop { flex-wrap: wrap; }
+  .library > div { flex: 1 1 145px; }
+  .worktop #name { flex: 1 1 70px; text-align: center; }
+  .grid { grid-template-columns: minmax(0, 1fr); }
+  #panels .actions { gap: 8px; }
+  #panels .actions button { padding-inline: 10px; flex-grow: 1; }
+}
+@media print {
+  html, body, #pages, .wrap { min-height: 0; background: white; overflow: visible; }
+  #pages { border-radius: 0; }
+  body { color: var(--ink); }
+  .table { overflow: visible; }
+  details { break-inside: auto; }
+}
