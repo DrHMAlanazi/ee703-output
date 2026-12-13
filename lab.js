@@ -111,7 +111,7 @@ function read(check=true){
   if(mode!=='events'&&(k==='events'||k==='states')){c[k]=k==='events'?[]:{};continue}
   let data=Array.from($(k).children,r=>Array.from(r.querySelectorAll('input,select'),x=>x.value.trim()))
   if(data.some(x=>!x[0]))throw Error('أكمل الصفوف الفارغة أو احذفها')
-  if(k==='constraints'){c[k]=data.flat();continue}
+  if(k==='constraints'){c[k]=data.flat().map(g=>g.replaceAll('≥','>=').replaceAll('≤','<='));continue}
   if(new Set(data.map(r=>r[0])).size!==data.length)throw Error('تكرار في الأسماء')
   if(k==='events'){c[k]=data.map(([name,clock,value,en,shape,set])=>({name,clock,value,enabled:en||'1',shape:num(shape||1),set:Object.fromEntries(set.split(';').filter(x=>x.trim()).map(s=>{let i=s.indexOf('=');if(i<1)throw Error('اكتب تحديث الحالة بصيغة q=q+1');return [s.slice(0,i).trim(),s.slice(i+1).trim()]}))}));continue}
   c[k]=Object.fromEntries(data.map(([name,a,b,d])=>[name,k==='variables'?[num(a),num(b),d]:k==='states'?[num(a),num(b)]:k==='random'?[a,num(b),num(d||0)]:k==='metrics'?a:num(a)]))
@@ -129,19 +129,38 @@ function plot(points,scatter=false){
 }
 const traceTable=tr=>table(['الزمن','الحدث','الحالة قبله','الساعات قبل القفزة'],tr.map(r=>[r.time,r.event,r.before,r.clocks]))
 const ar={events:'محاكاة أحداث متقطعة',markov:'انتقالات ماركوف',formula:'قوانين جبرية',sampling:'توليد العينات',replications:'تكرارات مستقلة',analytic:'مقارنة تحليلية',enumeration:'حصر شامل',hybrid:'بحث تفاضلي وتحسين محلي',evolution:'تطور تفاضلي',single:'تقييم ثابت',validation:'تحقق مستقل',integer:'صحيحة',mixed:'مختلطة',continuous:'مستمرة',evaluation:'تقييم فقط',stochastic:'عشوائية',affine:'خطية',general:'عامة','pareto-search':'بحث تقريبي عن جبهة باريتو',MILP:'تحسين خطي'}
+function showComparison(c,r){
+ const xs=Object.keys(c.variables), rows=r.candidates
+ if(xs.length!==1||rows.length<2||rows.length>12||r.evaluated!==rows.length)return ''
+ let key=xs[0], other=!!c.objective2
+ const items=rows.slice().sort((a,b)=>a.x[key]-b.x[key])
+ const val=a=>other?a.secondary:a.objective
+ const max=Math.max(...items.map(val),other?c.threshold:0),min=Math.min(0,...items.map(val),other?c.threshold:0)
+ if(max<=min)return ''
+ const pct=v=>100*(v-min)/(max-min)
+ const label=other?c.label2:c.label1
+ return '<div class="comparison"><h3>مقارنة البدائل</h3><p>'+esc(label || 'قيمة الهدف')+(other?' · الخط المتقطع يمثّل الحد الإلزامي':'')+'</p>'+items.map(a=>{
+ let start=Math.min(pct(0),pct(val(a))),w=Math.abs(pct(val(a))-pct(0)),chosen=r.feasible&&a.x[key]===r.solution.x[key]
+ return '<div class="compare"><bdi>'+esc(key)+' = '+fmt(a.x[key])+'</bdi><div class="track"><div class="level" style="left:'+start+'%;width:'+w+'%;background:'+(a.feasible?(chosen?'#06775f':'#6383e7'):'#b2bccf')+'"></div>'+(other?'<span style="left:'+pct(c.threshold)+'%"></span>':'')+'</div><bdi>'+fmt(val(a))+'</bdi><strong class="'+(chosen?'selected':'')+'">'+(chosen?'المختار':a.feasible?'مستوفٍ':'مستبعد')+'</strong></div>'
+ }).join('')+'</div>'
+}
 function render(c,r){
  let f=r.solution, exact=f.exact?.window, out='<h3>'+esc(c.title)+'</h3><p>'+esc(c.description)+'</p>'
  out+=msg(!r.feasible?'لم يثبت وجود قرار مستوفٍ في البحث والتحقق. القيم المعروضة للتشخيص.':r.certified?'قرار مستوفٍ ضمن النموذج والحدود المحددة.':'مرشح مستوفٍ وفق القيم المقدّرة. لا يوجد ضمان للأمثلية العالمية.',!r.feasible||!r.certified)
- out+='<div class="grid">'+Object.entries({...f.x,[c.label1||'الهدف الأول']:f.objective,...(c.objective2?{[c.label2||'الهدف الثاني']:f.secondary}:{})}).map(([k,v])=>'<div>'+esc(k)+'<bdi class="big">'+esc(fmt(v))+'</bdi></div>').join('')+'</div>'
- out+='<p>'+r.plan.map(k=>ar[k]).join(' ← ')+'</p><p>'+r.structure.map(k=>ar[k]).join(' · ')+' · عدد البدائل '+r.evaluated+' · الزمن بالثواني '+fmt(r.seconds)+'</p>'
+ const cardsData=Object.entries(f.x).filter(([k])=>k!==c.objective&&k!==c.objective2)
+ cardsData.push([c.label1||c.objective,f.objective])
+ if(c.objective2)cardsData.push([c.label2||c.objective2,f.secondary])
+ out+='<div class="grid">'+cardsData.map(([k,v])=>'<div>'+esc(k)+'<bdi class="big">'+esc(fmt(v))+'</bdi></div>').join('')+'</div>'
+ out+=showComparison(c,r)
+ out+=section('كيف اختار المحرك الحل؟','<p>'+r.plan.map(k=>ar[k]||k).join(' ← ')+'</p><p>'+r.structure.map(k=>ar[k]||k).join(' · ')+' · عدد البدائل '+r.evaluated+' · الزمن بالثواني '+fmt(r.seconds)+'</p>')
  if(!r.converged)out+=msg('البحث تقريبي أو توقف قبل تأكيد التقارب. افحص الحدود وزد دقة البحث قبل الاعتماد.',true)
- if(r.applied_constraints.length)out+=table(['القيد','الهامش','مستوفى'],r.applied_constraints.map((g,i)=>[g,f.residuals[i],(c.objective2&&i===f.residuals.length-1)?secondaryOK(c,f):f.residuals[i]>=-1e-7]))
+ if(r.applied_constraints.length)out+=section('هوامش القيود',table(['القيد','الهامش','مستوفى'],r.applied_constraints.map((g,i)=>[g,f.residuals[i],(c.objective2&&i===f.residuals.length-1)?secondaryOK(c,f):f.residuals[i]>=-1e-7])))
  if(c.objective2)out+=msg(c.label2+' '+(c.sense2==='max'?'≥ ':'≤ ')+c.threshold+' · '+(secondaryOK(c,f)?'الحد مستوفى':'الحد غير مستوفى'),!secondaryOK(c,f))
  if(f.threshold_supported==null&&!f.exact&&r.seed&&c.objective2&&f.intervals[c.objective2]){let [,lo,hi]=f.intervals[c.objective2];if(lo<=c.threshold&&hi>=c.threshold)out+=msg('فترة الثقة تشمل الحد الإلزامي. لا تكفي النتيجة لإثبات الالتزام الإحصائي.',true)}
  if(f.threshold_supported===false)out+=msg('التقدير وحده لا يثبت تحقق الحد. راجع فترة الثقة وزد عدد التكرارات.',true)
- if(f.exact)out+=msg('اعتمد القرار على المتوسط التحليلي للفترة المحددة. تقديرات العينة للتحقق المستقل.')
- if(r.steady&&Object.keys(r.steady).length)out+='<h3>أفضل قرار مستقر بين البدائل المفحوصة</h3>'+table(['المتغير','القيمة'],Object.entries(r.steady))
- out+='<h3>المخرجات والتحقق</h3>'+table(['المخرج','متوسط التحقق','الأدنى','الأعلى','التحليلي','المستقر','الخطأ المطلق'],Object.entries(f.intervals).map(([k,v])=>[k,v[0],r.seed?v[1]:null,r.seed?v[2]:null,exact?.metrics[k],f.exact?.steady?.metrics[k],r.errors[k]]))
+ if(f.exact)out+='<p>اعتمد القرار على المتوسط التحليلي للفترة المحددة. استُخدمت عينة مستقلة للتحقق.</p>'
+ if(r.steady&&Object.keys(r.steady).length)out+='<div class="hint"><strong>عند التشغيل المستمر</strong><p>أفضل قرار بين البدائل المفحوصة</p><bdi>'+Object.entries(r.steady).map(([k,v])=>esc(k)+' = '+fmt(v)).join(', ')+'</bdi></div>'
+ out+=section('المخرجات والتحقق',table(['المخرج','متوسط التحقق','الأدنى','الأعلى','التحليلي','المستقر','الخطأ المطلق'],Object.entries(f.intervals).map(([k,v])=>[k,v[0],r.seed?v[1]:null,r.seed?v[2]:null,exact?.metrics[k],f.exact?.steady?.metrics[k],r.errors[k]])))
  if(r.seed)out+='<p>مستوى الثقة '+fmt(c.confidence*100)+'٪ لكل مخرج على حدة. البذرة المستقلة '+r.seed+' . القرار المبني على متوسط عينة لا يضمن تحقق القيد احتماليًا.</p>'
  if(r.tests.length)out+=section('فحص المولد والتوزيعات',table(['المتغير','المتوسط النظري','التجريبي','الانحراف النظري','التجريبي','KS p','الارتباط'],r.tests.map(t=>[t.name,t.expected,t.mean,t.theoretical_sd,t.sd,t.KS,t.lag])))
  if(f.convergence)for(let k in f.intervals)out+=section('التقارب • '+esc(k),plot(f.convergence.map(z=>[z.n,z.values[k][0]]))+table(['التكرارات','المتوسط','الأدنى','الأعلى'],f.convergence.map(z=>[z.n,...z.values[k]]))+'<p>عدد التكرارات التقديري لتجربة لاحقة عند الدقة المختارة '+f.suggested[k]+'</p>')
@@ -168,6 +187,13 @@ $('preview').onclick=()=>run(true);$('run').onclick=()=>run()
 
 function secondaryOK(c,f){return f.residuals.at(-1)>=-32*Number.EPSILON*Math.max(1,Math.abs(c.threshold),Math.abs(f.secondary))}
 function translateError(m=''){
+ if(m.includes('Use distinct variable names'))return 'استخدم رموزًا لاتينية فريدة للثوابت والقرارات والحالات والمخرجات. تجنب الفراغات وابدأ بحرف.'
+ if(m.includes('variable bounds'))return 'راجع الحدود. الحد الأدنى لا يتجاوز الأعلى، والمتغير الصحيح يحتاج إلى حدّين صحيحين.'
+ if(m.includes('Unknown variable'))return 'عرّف الرمز التالي أولًا ضمن الثوابت أو الحالات أو متغيرات القرار. '+m.split(':').at(-1)
+ if(m.includes('constraint'))return 'أدخل قيدًا واحدًا في كل سطر، باستخدام ≥ أو ≤ أو المساواة. مثال x >= 2'
+ if(m.includes('sample count'))return 'اختر عددًا صحيحًا من ٣٠ إلى ٣٠ ألف تكرار ومستوى ثقة أكبر من ٠٫٥ وأقل من ١.'
+ if(m.includes('SyntaxError'))return 'راجع المعادلات والأقواس. استخدم نجمة للضرب ونجمتين للأس.'
+ if(m.includes('Distribution'))return 'راجع معاملات التوزيع. يجب أن يتجاوز الحد الأعلى الأدنى، وأن تكون مقاييس التشتت موجبة.'
  if(m.includes('KeyError'))return 'رمز غير معرّف. راجع أسماء المتغيرات والقوانين. '+m.split(':').at(-1)
  if(/matrix|Markov/.test(m))return 'تحقق من عدد الحالات ومجموع كل صف في المصفوفة ومن خلو النموذج من المدخلات العشوائية الإضافية.'
  if(/State outside/.test(m))return 'تجاوزت الحالة حدودها. تحقق من شرط التفعيل ومعادلة التحديث.'
@@ -263,6 +289,8 @@ function next(){
  if(current==='results')return begin(0)
  if(current==='problem'&&!$('title').value.trim())throw Error('سمِّ المسألة حتى تتمكن من تمييزها عند الحفظ.')
  if(current==='type'&&mode==='markov'&&$('random').children.length)throw Error('تتطلب مصفوفة ماركوف مدخلات ثابتة. عدّل المدخلات في النمذجة أو استخدم الأحداث.')
+ if(current==='laws'&&Array.from($('metrics').children).some(row=>!row.querySelectorAll('input')[1].value.trim()))throw Error('أكمل معادلة المخرج أو احذف الصف الفارغ.')
+ if(current==='bounds'&&Object.values(read(false).variables).some(([a,b,t])=>a>b||(t==='int'&&(!Number.isInteger(a)||!Number.isInteger(b)))))throw Error('راجع حدود القرار ونوعه. الحد الأدنى لا يتجاوز الأعلى، والحدود الصحيحة لا تقبل كسورًا.')
  if(current==='state'&&!$('states').children.length)throw Error('أضف حالة واحدة على الأقل.')
  if(current==='rules'&&!$('events').children.length)throw Error('أضف حدثًا واحدًا على الأقل.')
  if(current==='chain'&&!$('matrix').value.trim())throw Error('أدخل مصفوفة الانتقال.')

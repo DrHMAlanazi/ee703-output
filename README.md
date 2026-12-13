@@ -24,7 +24,7 @@ Try changing only the first-day threshold to 0.75, 0.812 or 0.99. The expected o
 
 1. **Model.** Define boundaries, units, constants and output equations. Add probability distributions or a discrete-time transition matrix when appropriate.
 2. **Simulate.** For event models, specify initial states, clock laws, enabling conditions and simultaneous updates. Inspect a trace and choose a measurement horizon, warm-up and replication count. Algebraic models can skip events.
-3. **Optimize.** Set the decision names, integer or real domains, bounds and objective direction. The optional second target acts as a hard lower or upper bound. Additional constraints are expressions that must be nonnegative.
+3. **Optimize.** Set the decision names, integer or real domains, bounds and objective direction. The optional second target acts as a hard lower or upper bound. Enter constraints as nonnegative residuals or individual comparisons using `>=`, `<=` or `==`.
 4. **Review.** Check feasibility, compare alternatives and inspect confidence intervals, convergence, cost and applicable analytical benchmarks. Save the model to repeat the experiment.
 
 The solver reevaluates the model for each candidate. For stochastic runs it reuses a seed across candidates, then changes the seed to check the selected decision. Where the engine computes an analytical mean for the measurement window, that mean determines the score.
@@ -80,3 +80,7 @@ The first entry is a blank model. The six examples cover ECG maintenance, solar 
 The model author is responsible for the physical laws, consistent units and assumptions. An event model and a discrete-time transition matrix are separate representations. Confidence intervals describe individual estimated means. A constraint on an estimated mean does not guarantee compliance on every run. A search that fails to find a feasible candidate cannot establish infeasibility unless the method has ruled out the full domain. Inspect the solution status before using any diagnostic candidate.
 
 The web service accepts one calculation at a time and limits worker resources. For long experiments, use the Python interface and retain the model, seed and dependency versions.
+
+## Typography
+
+The Arabic interface bundles three weights of IBM Plex Sans Arabic. See [FONT-LICENSE.txt](FONT-LICENSE.txt) for the SIL Open Font License.
