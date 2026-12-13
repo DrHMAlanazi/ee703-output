@@ -1,0 +1,16 @@
+services:
+  lab:
+    build: .
+    container_name: ee703-output
+    restart: unless-stopped
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    mem_limit: 1100m
+    cpus: 1.5
+    pids_limit: 48
+    networks: [web]
+networks:
+  web:
+    external: true
+    name: drhmalanazi_web

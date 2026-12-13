@@ -1,0 +1,310 @@
+[
+  {
+    "title": "مسألة جديدة",
+    "description": "",
+    "variables": {},
+    "constants": {},
+    "random": {},
+    "states": {},
+    "events": [],
+    "matrix": [],
+    "initial": 0,
+    "steps": 24,
+    "duration": 24,
+    "warmup": 0,
+    "runs": 2000,
+    "confidence": 0.95,
+    "precision": 0.005,
+    "seed": 703,
+    "metrics": {},
+    "objective": "",
+    "constraints": [],
+    "sense": "min"
+  },
+  {
+    "title": "توافر أجهزة تخطيط القلب",
+    "description": "كل الأجهزة تبدأ سليمة. الزمن بالساعة. نبحث عن أقل عدد من الفنيين يحقق التوافر المطلوب.",
+    "variables": {
+      "k": [
+        1,
+        3,
+        "int"
+      ]
+    },
+    "constants": {
+      "D": 3,
+      "life": 8,
+      "repair": 2
+    },
+    "random": {},
+    "states": {
+      "down": [
+        0,
+        3
+      ]
+    },
+    "events": [
+      {
+        "name": "Failure",
+        "clock": "rate",
+        "value": "(D-down)/life",
+        "set": {
+          "down": "down+1"
+        }
+      },
+      {
+        "name": "Repair",
+        "clock": "rate",
+        "value": "min(k,down)/repair",
+        "set": {
+          "down": "down-1"
+        }
+      }
+    ],
+    "matrix": [],
+    "initial": 0,
+    "steps": 24,
+    "duration": 24,
+    "warmup": 0,
+    "runs": 2000,
+    "confidence": 0.95,
+    "precision": 0.005,
+    "seed": 703,
+    "metrics": {
+      "availability": "1-down/D",
+      "queue": "max(0,down-k)"
+    },
+    "objective": "k",
+    "constraints": [],
+    "sense": "min",
+    "objective2": "availability",
+    "label1": "عدد الفنيين",
+    "label2": "التوافر",
+    "sense2": "max",
+    "threshold": 0.8
+  },
+  {
+    "title": "هامش الطاقة الشمسية",
+    "description": "تقليل عدد الألواح مع اشتراط أن يحقق متوسط الهامش الحد المطلوب بالواط.",
+    "variables": {
+      "panels": [
+        1,
+        6,
+        "int"
+      ]
+    },
+    "constants": {
+      "load": 350,
+      "rated": 400
+    },
+    "random": {
+      "G": [
+        "uniform",
+        200,
+        1000
+      ]
+    },
+    "states": {},
+    "events": [],
+    "matrix": [],
+    "initial": 0,
+    "steps": 24,
+    "duration": 24,
+    "warmup": 0,
+    "runs": 2000,
+    "confidence": 0.95,
+    "precision": 0.005,
+    "seed": 703,
+    "metrics": {
+      "margin": "panels*rated*G/1000-load",
+      "risk": "panels*rated*G/1000 < load"
+    },
+    "objective": "panels",
+    "constraints": [],
+    "sense": "min",
+    "objective2": "margin",
+    "label1": "عدد الألواح",
+    "label2": "هامش القدرة",
+    "sense2": "max",
+    "threshold": 50
+  },
+  {
+    "title": "سعة منفذ الشبكة",
+    "description": "اختيار أصغر مخزن مؤقت. معيار الجودة نسبة الوقت دون امتلاء.",
+    "variables": {
+      "capacity": [
+        1,
+        8,
+        "int"
+      ]
+    },
+    "constants": {
+      "arrival": 0.75,
+      "service": 1
+    },
+    "random": {},
+    "states": {
+      "q": [
+        0,
+        8
+      ]
+    },
+    "events": [
+      {
+        "name": "Arrival",
+        "clock": "rate",
+        "value": "arrival*(q<capacity)",
+        "set": {
+          "q": "q+1"
+        }
+      },
+      {
+        "name": "Departure",
+        "clock": "rate",
+        "value": "service*(q>0)",
+        "set": {
+          "q": "q-1"
+        }
+      }
+    ],
+    "matrix": [],
+    "initial": 0,
+    "steps": 24,
+    "duration": 24,
+    "warmup": 0,
+    "runs": 2000,
+    "confidence": 0.95,
+    "precision": 0.005,
+    "seed": 703,
+    "metrics": {
+      "acceptance": "q<capacity",
+      "queue": "q"
+    },
+    "objective": "capacity",
+    "constraints": [
+      "acceptance-0.9"
+    ],
+    "sense": "min"
+  },
+  {
+    "title": "انتقالات حالة جهاز",
+    "description": "",
+    "variables": {},
+    "constants": {},
+    "random": {},
+    "states": {},
+    "events": [],
+    "matrix": [
+      [
+        0.9,
+        0.1
+      ],
+      [
+        0.4,
+        0.6
+      ]
+    ],
+    "initial": 0,
+    "steps": 24,
+    "duration": 24,
+    "warmup": 0,
+    "runs": 2000,
+    "confidence": 0.95,
+    "precision": 0.005,
+    "seed": 703,
+    "metrics": {
+      "uptime": "state==0"
+    },
+    "objective": "uptime",
+    "constraints": [],
+    "sense": "max"
+  },
+  {
+    "title": "توزيع الحمل الكهربائي",
+    "description": "",
+    "variables": {
+      "x": [
+        0,
+        100,
+        "real"
+      ],
+      "y": [
+        0,
+        100,
+        "real"
+      ]
+    },
+    "constants": {
+      "demand": 100
+    },
+    "random": {},
+    "states": {},
+    "events": [],
+    "matrix": [],
+    "initial": 0,
+    "steps": 24,
+    "duration": 24,
+    "warmup": 0,
+    "runs": 2000,
+    "confidence": 0.95,
+    "precision": 0.005,
+    "seed": 703,
+    "metrics": {
+      "cost": "x**2+2*y**2"
+    },
+    "objective": "cost",
+    "constraints": [
+      "x+y-demand"
+    ],
+    "sense": "min"
+  },
+  {
+    "title": "جدولة الصيانة بساعات غير أسية",
+    "description": "",
+    "variables": {},
+    "constants": {},
+    "random": {},
+    "states": {
+      "busy": [
+        0,
+        1
+      ]
+    },
+    "events": [
+      {
+        "name": "Fail",
+        "clock": "weibull",
+        "value": "8",
+        "shape": 1.5,
+        "enabled": "1-busy",
+        "set": {
+          "busy": "1"
+        }
+      },
+      {
+        "name": "Restore",
+        "clock": "fixed",
+        "value": "2",
+        "enabled": "busy",
+        "set": {
+          "busy": "0"
+        }
+      }
+    ],
+    "matrix": [],
+    "initial": 0,
+    "steps": 24,
+    "duration": 24,
+    "warmup": 0,
+    "runs": 2000,
+    "confidence": 0.95,
+    "precision": 0.005,
+    "seed": 703,
+    "metrics": {
+      "availability": "1-busy"
+    },
+    "objective": "availability",
+    "constraints": [],
+    "sense": "max"
+  }
+]
