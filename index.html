@@ -10,19 +10,22 @@
 <link rel="stylesheet" href="/checks.css">
 <link rel="stylesheet" href="/studio.css">
 <link rel="stylesheet" href="/focus.css">
+<link rel="stylesheet" href="/charging.css">
 <script src="/focus.js" defer></script>
 <script src="/guidance.js" defer></script>
 <script src="/checks.js" defer></script>
 <script src="/charts.js" defer></script>
 <script src="/study.js" defer></script>
+<script src="/charging.js" defer></script>
 <script src="/lab.js" defer></script>
 </head><body>
 <header><div class="wrap top">
-<button class="brand plain" onclick="home()" title="الرئيسية"><svg width="41" height="44" viewBox="0 0 42 44" aria-hidden="true"><path fill="#124B49" d="M20 1 40 12v20L20 43 1 32V12Z"/><path stroke="#FCFAF3" fill="none" stroke-width="2.8" stroke-linejoin="round" d="m6 23 8-1 4-10 5 19 4-12 3 4h6"/></svg><span class="brandCopy">محاكي النماذج الهندسية<small>نسخة تجريبية مبنية على مقرر أكاديمي</small></span></button>
+<button class="brand plain" onclick="home()" title="الرئيسية"><svg width="41" height="44" viewBox="0 0 42 44" aria-hidden="true"><path fill="#0B6D72" d="M20 1 40 12v20L20 43 1 32V12Z"/><path stroke="#FFFFFF" fill="none" stroke-width="2.8" stroke-linejoin="round" d="m6 23 8-1 4-10 5 19 4-12 3 4h6"/></svg><span class="brandCopy">محاكي النماذج الهندسية<small>نسخة تجريبية مبنية على مقرر أكاديمي</small></span></button>
 <div class="actions"><button id="themeToggle" class="plain" aria-label="تبديل المظهر"></button><button class="plain" onclick="guide()" data-i="map">دليل المراحل</button><button id="export" hidden data-i="save">حفظ النموذج</button><button id="open" onclick="$('import').click()" data-i="upload">استيراد نموذج</button><input type="file" accept=".json" hidden id="import"></div>
 </div></header>
 <main class="wrap">
 <div id="status" role="status" aria-live="polite"></div>
+<section id="charge" hidden></section>
 <div id="home">
 <section class="hero">
 <div><div class="eyebrow"><i></i> النمذجة والمحاكاة والتحسين</div>
@@ -31,29 +34,30 @@
 <div class="actions"><button class="start" id="start" onclick="begin(0)" data-i="left" disabled>أنشئ نموذجًا</button><button class="ghost" hidden id="continue" onclick="enter();go(current)">متابعة</button><button id="try" class="ghost" onclick="demo()" data-i="bars">شاهد النتائج</button></div></div>
 <svg class="art" viewBox="0 0 530 350" aria-hidden="true">
 <defs>
-<linearGradient id="sea" x2="1" y2="1"><stop stop-color="#DCE7E2" stop-opacity=".5"/><stop offset=".5" stop-color="#6C9390" stop-opacity=".35"/><stop offset="1" stop-color="#124B49" stop-opacity=".18"/></linearGradient>
-<linearGradient id="edge"><stop stop-color="#749592"/><stop offset=".45" stop-color="#DCE7E2"/><stop offset="1" stop-color="#6C9390"/></linearGradient>
-<linearGradient id="shade" x1="0" x2="0" y1="0" y2="1"><stop stop-color="#E9D6C5" stop-opacity=".55"/><stop offset="1" stop-color="#C67F56" stop-opacity="0"/></linearGradient>
-<pattern id="tiny" width="22" height="22" patternUnits="userSpaceOnUse"><circle r="1" cx="5" cy="5" fill="#6C9390" opacity=".55"/></pattern>
-<pattern id="net" width="38" height="20" patternUnits="userSpaceOnUse"><path d="M0 10 19 0 38 10 19 20Z" stroke="#A8C0B6" stroke-width=".65" opacity=".5" fill="none"/></pattern>
+<linearGradient id="sea" x2="1" y2="1"><stop stop-color="#EAF7F5" stop-opacity=".5"/><stop offset=".5" stop-color="#65A4B5" stop-opacity=".35"/><stop offset="1" stop-color="#0B6D72" stop-opacity=".18"/></linearGradient>
+<linearGradient id="edge"><stop stop-color="#448998"/><stop offset=".45" stop-color="#EAF7F5"/><stop offset="1" stop-color="#65A4B5"/></linearGradient>
+<linearGradient id="shade" x1="0" x2="0" y1="0" y2="1"><stop stop-color="#A5F0DE" stop-opacity=".55"/><stop offset="1" stop-color="#27BDA4" stop-opacity="0"/></linearGradient>
+<pattern id="tiny" width="22" height="22" patternUnits="userSpaceOnUse"><circle r="1" cx="5" cy="5" fill="#65A4B5" opacity=".55"/></pattern>
+<pattern id="net" width="38" height="20" patternUnits="userSpaceOnUse"><path d="M0 10 19 0 38 10 19 20Z" stroke="#B9D8E7" stroke-width=".65" opacity=".5" fill="none"/></pattern>
 <filter id="glow" x="-70%" y="-70%" width="240%" height="240%"><feGaussianBlur stdDeviation="3"/></filter>
 <path id="tile" d="m100 150 152-77q10-5 20 0l156 77q12 6 0 12l-156 78q-10 5-20 0l-152-78q-11-6 0-12Z"/>
-<g id="deck"><use href="#tile" transform="translate(0 6)" fill="#172F2E" stroke="#6C9390"/><use href="#tile" fill="url(#sea)" stroke="url(#edge)" stroke-width="1.6"/><use href="#tile" fill="url(#net)"/></g>
-<g id="point"><circle r="9" fill="#C67F56" opacity=".55" filter="url(#glow)"/><circle r="5" stroke="#FCFAF3" stroke-width="2.2" fill="#C67F56"/></g>
+<g id="deck"><use href="#tile" transform="translate(0 6)" fill="#10212B" stroke="#65A4B5"/><use href="#tile" fill="url(#sea)" stroke="url(#edge)" stroke-width="1.6"/><use href="#tile" fill="url(#net)"/></g>
+<g id="point"><circle r="9" fill="#27BDA4" opacity=".55" filter="url(#glow)"/><circle r="5" stroke="#FFFFFF" stroke-width="2.2" fill="#27BDA4"/></g>
 </defs>
 <rect width="520" height="335" fill="url(#tiny)"/>
-<g fill="none" stroke="#749592" stroke-width="1.1" opacity=".65"><path d="M12 212h42l83-42M52 94h34l64 33M98 299l67-34M399 245l56 28h55M367 98l81-41h44M382 145l63 32h73"/><path d="m126 180 0-107 95-48m166 157V80" stroke-dasharray="4 5"/></g>
-<g fill="#E9D6C5"><circle cx="54" cy="212" r="3"/><circle cx="448" cy="57" r="3"/><circle cx="86" cy="94" r="3"/><circle cx="455" cy="273" r="3"/></g>
+<g fill="none" stroke="#448998" stroke-width="1.1" opacity=".65"><path d="M12 212h42l83-42M52 94h34l64 33M98 299l67-34M399 245l56 28h55M367 98l81-41h44M382 145l63 32h73"/><path d="m126 180 0-107 95-48m166 157V80" stroke-dasharray="4 5"/></g>
+<g fill="#A5F0DE"><circle cx="54" cy="212" r="3"/><circle cx="448" cy="57" r="3"/><circle cx="86" cy="94" r="3"/><circle cx="455" cy="273" r="3"/></g>
 <use href="#deck" y="70" opacity=".64"/><use href="#deck" y="30"/><use href="#deck" y="-10"/>
 <path d="M127 157 185 119 231 137 295 64 342 87 397 27V148L265 212Z" fill="url(#shade)"/>
-<g stroke="#A8C0B6" stroke-dasharray="3 4" opacity=".8"><path d="M185 119V170M231 137V190M295 64V193M342 87V162M397 27V143"/></g>
-<path d="M127 157 185 119 231 137 295 64 342 87 397 27" fill="none" stroke="#C67F56" stroke-width="6" opacity=".55" filter="url(#glow)"/>
-<path d="M127 157 185 119 231 137 295 64 342 87 397 27" fill="none" stroke="#FCFAF3" stroke-linejoin="round" stroke-width="3.4"/>
+<g stroke="#B9D8E7" stroke-dasharray="3 4" opacity=".8"><path d="M185 119V170M231 137V190M295 64V193M342 87V162M397 27V143"/></g>
+<path d="M127 157 185 119 231 137 295 64 342 87 397 27" fill="none" stroke="#27BDA4" stroke-width="6" opacity=".55" filter="url(#glow)"/>
+<path d="M127 157 185 119 231 137 295 64 342 87 397 27" fill="none" stroke="#FFFFFF" stroke-linejoin="round" stroke-width="3.4"/>
 <use href="#point" x="127" y="157"/><use href="#point" x="185" y="119"/><use href="#point" x="231" y="137"/><use href="#point" x="295" y="64"/><use href="#point" x="342" y="87"/><use href="#point" x="397" y="27"/>
-<circle cx="397" cy="27" r="14" fill="none" stroke="#E9D6C5"/><path d="M94 150V228M433 149v80M262 231v82" stroke-dasharray="3 4" stroke="#A8C0B6"/>
+<circle cx="397" cy="27" r="14" fill="none" stroke="#A5F0DE"/><path d="M94 150V228M433 149v80M262 231v82" stroke-dasharray="3 4" stroke="#B9D8E7"/>
 </svg></section>
 <div class="library"><div><h2>استكشف أمثلة جاهزة</h2><p>اختر نموذجًا وعدّل إعداداته خطوة بخطوة.</p></div><button class="plain link" onclick="guide()" data-i="map">مسار العمل</button></div>
 <div id="cards"></div>
+<a class="charge-entry" href="?study=iphone"><span>دراسة تطبيقية</span> مقارنة شواحن الآيفون <bdi dir="ltr">20% – 80%</bdi><span aria-hidden="true">←</span></a>
 </div>
 <div id="workspace" hidden>
 <nav id="steps" aria-label="مراحل إعداد النموذج"></nav>
@@ -66,7 +70,7 @@
 </div><button class="primary" id="next" onclick="next()">التالي</button><button class="primary" hidden id="run" onclick="run()" data-i="play">تشغيل التحسين</button></div>
 </div>
 </div>
-<button id="pageMove" type="button" hidden></button><footer>حامد محمد العنزي <span aria-hidden="true">·</span> <a class="references" href="/course-outline.pdf" download="course-outline.pdf" aria-label="المراجع، تحميل خطة المقرر بصيغة PDF" title="تحميل خطة المقرر (PDF)">المراجع<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg></a></footer>
+<button id="pageMove" type="button" hidden></button><footer>حامد محمد العنزي <span aria-hidden="true">·</span> <a class="references" href="/course-outline.pdf" download="course-outline.pdf" aria-label="المراجع، تحميل خطة المقرر بصيغة PDF" title="تحميل خطة المقرر (PDF)">المراجع<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg></a><img class="holding-mark" src="/health-holding-horizontal.png" width="140" height="62" alt="الصحة القابضة"></footer>
 </main>
 <dialog id="guide"><button class="icon" onclick="$('guide').close()" aria-label="إغلاق">×</button><h2>كيف تستخدم المحاكي؟</h2><div id="workflow"></div><p>يمكنك إنهاء الدراسة بعد تحليل التجارب، أو إضافة هدف وقيود للبحث عن قرار أفضل.</p><button class="primary" onclick="$('guide').close()">فهمت</button></dialog>
 <dialog id="infoDialog" aria-labelledby="infoTitle"><button class="icon" aria-label="إغلاق" onclick="$('infoDialog').close()">×</button><h2 id="infoTitle"></h2><div id="infoText"></div></dialog>

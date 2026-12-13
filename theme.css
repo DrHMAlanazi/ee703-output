@@ -1,28 +1,28 @@
-/* Personal palette from drhmalanazi.com. Preserve names used by the existing controls. */
+/* BioMed AI palette and a high contrast night theme. Keep the existing CSS token names for compatibility. */
 :root {
   color-scheme:light;
-  --petrol:#124B49; --copper:#C67F56; --ivory:#FCFAF3; --charcoal:#172F2E;
-  --sage:#DCE7E2; --sand:#E9D6C5; --copper-text:#95502E;
-  --paper:var(--ivory); --ice:var(--sage); --ink:var(--charcoal);
-  --muted:#516663; --line:#C4D2CB; --field:#FFF; --field-border:#6C8581;
-  --soft:#EFF2EB; --blue:var(--petrol); --blue-soft:var(--sage);
+  --petrol:#0B6D72; --copper:#27BDA4; --ivory:#FFFFFF; --charcoal:#10212B;
+  --sage:#EAF7F5; --sand:#A5F0DE; --copper-text:#075F4D;
+  --paper:var(--ivory); --ice:#F4F7F8; --ink:var(--charcoal);
+  --muted:#39565E; --line:#DFE8EA; --field:#FFF; --field-border:#819097;
+  --soft:#F4F7F8; --blue:var(--petrol); --blue-soft:var(--sage);
   --accent:var(--petrol); --accent-soft:var(--sage); --amber:var(--copper-text); --amber-soft:var(--sand);
   --bad:#9A3A23; --cta:var(--petrol); --cta-hover:var(--charcoal); --cta-text:var(--ivory);
-  --focus:var(--copper-text); --muted-fill:#A8C0B6; --mint:var(--sand);
-  --series-one:var(--petrol); --series-two:var(--muted);
-  --shadow:0 6px 22px #172F2E06;
+  --focus:var(--copper-text); --muted-fill:#B9D8E7; --mint:var(--sand);
+  --series-one:var(--petrol); --series-two:#173F67;
+  --shadow:0 6px 22px #10212B06;
 }
 @media screen {
   :root:not([data-theme="light"]) {
     color-scheme:dark;
-    --paper:var(--charcoal); --ice:#102422; --ink:var(--ivory);
-    --muted:#B7CBC3; --line:#385652; --field:#122A28; --field-border:#77948B;
-    --soft:#203F3C; --blue:var(--sage); --blue-soft:#254B47;
-    --accent:var(--sand); --accent-soft:#294642; --amber:#E8A378; --amber-soft:#49382D;
+    --paper:#112934; --ice:#091821; --ink:var(--ivory);
+    --muted:#BBD0D9; --line:#31505F; --field:#152F3C; --field-border:#7899A8;
+    --soft:#183540; --blue:var(--sage); --blue-soft:#153F4B;
+    --accent:var(--sand); --accent-soft:#194553; --amber:#8AD4FA; --amber-soft:#173F67;
     --bad:#FFA58B; --cta:var(--sand); --cta-hover:var(--ivory); --cta-text:var(--charcoal);
-    --focus:var(--sand); --muted-fill:#4A6663; --mint:var(--sand);
-    --series-one:#A8DED1; --series-two:var(--sand);
-    --shadow:0 8px 24px #071B171F;
+    --focus:var(--sand); --muted-fill:#446877; --mint:var(--sand);
+    --series-one:#62E0C2; --series-two:#98CCFF;
+    --shadow:0 8px 24px #0715211F;
   }
 }
 /* One vertical scroll surface, except while the native modal is open.
@@ -53,7 +53,7 @@ dialog {
   overscroll-behavior-y: contain;
   padding: clamp(16px, 4vw, 32px);
 }
-dialog::backdrop { background: #0C2422AA; }
+dialog::backdrop { background: #0D1F2DAA; }
 dialog .icon { margin-inline-start: 12px; width: 40px; }
 #workflow strong { background: var(--blue-soft); color: var(--blue); }
 #workflow > div:not(:last-child)::before { background: var(--line); }
@@ -85,13 +85,13 @@ button { transition-property: color, background-color, border-color, box-shadow,
 .hero h1 { letter-spacing: normal; font-size: clamp(34px, 4vw, 57px); }
 .hero .actions, #panels .actions { flex-wrap: wrap; }
 /* The hero uses the same petrol field in both modes. */
-.hero { background:var(--petrol); color:var(--ivory); box-shadow:none; }
+.hero { background:linear-gradient(118deg,#173F67,#0B655B); color:var(--ivory); box-shadow:none; }
 .hero h1 em { color:var(--sand); }
 .hero .eyebrow, .hero p { color:var(--sage); }
 .hero .eyebrow i{background:var(--copper)}
 .hero .start { color:var(--charcoal); background:var(--sand); }
 .hero .start:hover { color:var(--petrol); background:var(--ivory); }
-.hero .ghost { color:var(--ivory); background:transparent; border-color:#A8C0B6; }
+.hero .ghost { color:var(--ivory); background:transparent; border-color:#B9D8E7; }
 .hero .ghost:hover { color:var(--ivory); background:var(--charcoal); }
 .hero button:focus-visible {outline-color:var(--ivory)}
 .example:nth-child(3n+2) { --tone:var(--copper-text); --tint:var(--sand); }
@@ -222,7 +222,7 @@ footer a:focus-visible{outline:2px solid var(--focus);outline-offset:3px}
 main .choice .symbol{color:var(--blue);background:var(--blue-soft)}
 .choice.chosen{box-shadow:0 0 0 1px var(--accent)}
 #events .row .event-title span:last-child{color:var(--accent)}
-.example:hover,.choice:hover{box-shadow:0 10px 20px #172F2E0F}
+.example:hover,.choice:hover{box-shadow:0 10px 20px #10212B0F}
 header .top{min-height:88px}
 @media(max-width:890px){
   .top .actions .plain:not(#themeToggle){font-size:0;gap:0;width:40px}

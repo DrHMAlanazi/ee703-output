@@ -41,7 +41,8 @@ function chartPane(parent,config){
   let yy=[]
   for(let i=0,start=Math.ceil(min/tick);i<8&&(start+i)*tick<=max;i++)yy.push((start+i)*tick)
   if(yy.length<2)yy=[min,max]
-  const left=Math.max(...yy.map(v=>shortNum(v,ratio).length))*6.9+16, top=16,right=W-18,bottom=H-29
+  const axisFont=parseFloat(getComputedStyle(surface).getPropertyValue('--axis-size'))||12
+  const left=Math.max(...yy.map(v=>shortNum(v,ratio).length))*axisFont*.59+16, top=18,right=W-22,bottom=H-32
   const domain=series0.map(p=>log?Math.log(p.x):p.x)
   const lower=Math.min(...domain),upper=Math.max(...domain)
   const padX=scatter&&count<8?(right-left)/Math.max(4,count*2):0
@@ -53,7 +54,7 @@ function chartPane(parent,config){
   let drawing=yy.map(v=>line(left,y(v),right,y(v),'stroke="var(--line)"')+`<text x="${left-11}" y="${y(v)+4}" text-anchor="end">${shortNum(v,ratio)}</text>`).join('')
   let last=-Infinity
   for(let i=0;i<count;i++){
-   const label=String(xstr(i)),gap=Math.max(mobile?42:50,label.length*7+12)
+   const label=String(xstr(i)),gap=Math.max(mobile?42:50,label.length*axisFont*.61+14)
    if(i>0&&i<count-1&&(x(i)-last<gap||right-x(i)<gap))continue
    last=x(i)
    drawing+=`<text x="${x(i)}" y="${H-7}" text-anchor="${i===count-1&&label.length>4?'end':'middle'}">${esc(label)}</text>`

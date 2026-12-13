@@ -139,6 +139,8 @@ $('pages').oninput=e=>{
 $('dual').onchange=()=>$('second').classList.toggle('active-limit',$('dual').checked)
 $('second').addEventListener('input',()=>{ $('dual').checked=true;$('dual').onchange() })
 function load(c){
+ $('charge').hidden=true
+ $('problem').querySelector('.charge-caption')?.remove()
  dirty('reset');c={...cases[0],threshold:.8,sense2:'max',label1:'الهدف الأول',label2:'الهدف الثاني',...c}
  for(let k of [...numbers,...strings])$(k).value=c[k==='chainSteps'?'steps':k]??''
  $('dual').checked=!!c.objective2;$('dual').onchange()
@@ -229,6 +231,7 @@ function translateError(m=''){
  return 'راجع المعادلات وحدود المدخلات. '+m
 }
 function home(){
+ if(!$('charge').hidden){location.assign('/');return}
  setFocusView(false)
  delete document.body.dataset.stage
  $('home').hidden=false;$('workspace').hidden=true;$('export').hidden=true;$('open').hidden=false;$('status').innerHTML=''
@@ -377,5 +380,5 @@ function printReport(){
 initStudio()
 $('resume').onclick=()=>run()
 $('title').addEventListener('input',()=>{if(current==='problem'&&!kind)updateExample(1)})
-fetch('/cases.json').then(r=>r.json()).then(data=>{cases=data;cards();$('start').disabled=false}).catch(fail)
+fetch('/cases.json').then(r=>r.json()).then(data=>{cases=data;cards();$('start').disabled=false;chargingStudy()}).catch(fail)
 

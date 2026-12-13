@@ -77,32 +77,32 @@
 #quickSave,#leaveFocus,.focus-mode #focusAgain{display:none}
 .focus-mode #quickSave,.focus-mode #leaveFocus{display:inline-flex}
 @media screen{
- body.focus-mode{background:#0C201E;isolation:isolate}
+ body.focus-mode{background:#091821;isolation:isolate}
  body.focus-mode main.wrap{padding-block:clamp(38px,8.5vh,105px) clamp(42px,7vh,90px);min-height:100svh}
  .focus-mode header,.focus-mode footer,.focus-mode #home{position:fixed;inset-inline:0;margin:0 auto;pointer-events:none;user-select:none;z-index:0}
  .focus-mode header{top:0;filter:blur(7px);opacity:.7}
  .focus-mode footer{bottom:0;filter:blur(6px);opacity:.68}
  .focus-mode #home{width:min(91%,1210px);top:106px;bottom:78px;overflow:hidden;filter:blur(14px);opacity:.48}
- .focus-mode:before{content:"";position:fixed;inset:0;background:linear-gradient(180deg,#06171588,#071A1866 45%,#06161499);pointer-events:none;z-index:1}
+ .focus-mode:before{content:"";position:fixed;inset:0;background:linear-gradient(180deg,#06152388,#091B2B66 45%,#06152399);pointer-events:none;z-index:1}
  .focus-mode #workspace,.focus-mode #status{position:relative;z-index:2}
  .focus-mode #status{max-width:1000px;margin-inline:auto}
  .focus-mode #steps button.distant{filter:blur(4.8px);opacity:.45;pointer-events:none}
  .focus-mode #steps i.soft-link{opacity:.52;filter:blur(1.7px)}
  .focus-mode #steps .upcoming{color:var(--sage)}
- .focus-mode #steps .upcoming strong{border:1px solid #86AAA3;background:var(--charcoal);color:var(--sage)}
- .focus-mode #steps i:not(.soft-link):before{background:linear-gradient(to left,var(--copper),#86AAA3)}
- .focus-mode #steps .on strong{background:var(--sand);color:var(--charcoal);box-shadow:0 0 0 4px #E9D6C51C}
- .focus-mode #pages{background:#172F2E;border:1px solid #385552;box-shadow:0 18px 60px #06161355;border-radius:23px}
+ .focus-mode #steps .upcoming strong{border:1px solid #85AABA;background:var(--charcoal);color:var(--sage)}
+ .focus-mode #steps i:not(.soft-link):before{background:linear-gradient(to left,var(--copper),#85AABA)}
+ .focus-mode #steps .on strong{background:var(--sand);color:var(--charcoal);box-shadow:0 0 0 4px #A5F0DE1C}
+ .focus-mode #pages{background:#112934;border:1px solid #2E4E5B;box-shadow:0 18px 60px #06131D55;border-radius:23px}
  .focus-mode #panels>section{padding:clamp(21px,3.4vh,36px) 5% 24px}
- .focus-mode #controls{background:#142A28;border-radius:0 0 23px 23px;border-color:#385552}
+ .focus-mode #controls{background:#102B36;border-radius:0 0 23px 23px;border-color:#2E4E5B}
  :root[data-theme="dark"] #panels :is(input:not([type=checkbox]):not([type=range]),select,textarea){
-   color-scheme:light;background:var(--ivory);color:var(--charcoal);border:1px solid #E4E7DE;caret-color:var(--petrol);
-   box-shadow:0 1px 2px #071C1A30;transition:border-color .14s,box-shadow .14s;line-height:1.55
+   color-scheme:light;background:var(--ivory);color:var(--charcoal);border:1px solid #DFE8EA;caret-color:var(--petrol);
+   box-shadow:0 1px 2px #071D2C30;transition:border-color .14s,box-shadow .14s;line-height:1.55
  }
  :root[data-theme="dark"] #panels :is(input:not([type=checkbox]):not([type=range]),textarea,select):focus{
    background:#fff;border-color:var(--copper);outline:2px solid var(--sand);outline-offset:2px
  }
- :root[data-theme="dark"] #panels :is(input,textarea)::placeholder{color:#62726D;opacity:1}
+ :root[data-theme="dark"] #panels :is(input,textarea)::placeholder{color:#516773;opacity:1}
  :root[data-theme="dark"] #panels label{color:var(--sage)}
  .focus-mode #pageMove{display:none!important}
  #panels #problem>label{margin:15px 0 0}
@@ -132,7 +132,7 @@
  #steps i:before{width:max(6px,calc(91vw / 7 - 37px))}
  .focus-mode #steps button:not(.distant){flex:2.4 1 0;font-size:12px}
  .focus-mode #steps .distant{filter:blur(3.8px)}
- .focus-mode #steps button.distant .step-copy{font-size:0;line-height:0;height:8px;width:65%;background:#B7CBC3AA;border-radius:5px;margin-top:4px}
+ .focus-mode #steps button.distant .step-copy{font-size:0;line-height:0;height:8px;width:65%;background:#BBD0D9AA;border-radius:5px;margin-top:4px}
  .focus-mode #steps i:before{width:2vw}
  .focus-mode #steps i:not(.soft-link):before{width:calc(22vw - 42px)}
  .focus-mode #panels>section{padding:20px 5%}
@@ -198,3 +198,112 @@
  #panels #limit .tint{margin-bottom:10px}
  #steps button.on .step-copy{color:var(--accent)}
 }
+
+/* Screen typography scales with both browser preferences and the working width.
+   Preserve the print layout and the deliberate defocus of inactive controls. */
+@media screen {
+  :root {
+    --axis-size:15px;
+    --reading:clamp(1.1875rem, .875rem + .44vw, 1.4375rem);
+    --caption:clamp(1.0625rem, .75rem + .43vw, 1.3125rem);
+    --entry:clamp(1.25rem, .98rem + .43vw, 1.5rem);
+    --question:clamp(1.875rem, 1.15rem + 1.05vw, 2.5rem);
+    --canvas:clamp(1020px, 72vw, 1280px);
+  }
+  :root[data-theme="dark"] {--muted:#D3E3E9}
+  :root[data-theme="light"] {--muted:#39565E}
+  main.wrap:has(#workspace:not([hidden])) {max-width:var(--canvas)}
+  #workspace,.focus-mode #status {max-width:var(--canvas)}
+  #workspace,#status,dialog {font-size:var(--reading)}
+  #steps i:before {width:calc(min(91vw, var(--canvas)) / 7 - 54px)}
+  #steps button,#steps button strong {font-size:var(--caption)}
+  #steps button .step-copy {line-height:1.38}
+  #steps .step-copy bdi {font-family:Arial,sans-serif}
+  #panels>section>h2 {font-size:var(--question);line-height:1.48;margin-block:10px 8px}
+  #panels>section>.sub,#panels .intro,#panels .stage-example,#panels .hint,
+  #panels .open-section p,#panels .choice p,#panels .verdictRow p,#report p,
+  #analysisPane>p,#testInputs p,#panels .designNote,#panels .takeaway,
+  #panels .scenarioHead strong,#panels .open-section h3,#panels .choices strong,
+  #verifyPane h3,#panels .diagram h3,#report .diagram h3,.step-count {
+    font-size:var(--reading)
+  }
+  #panels .intro,#panels .stage-example,#panels .hint,#panels .open-section p,
+  #panels .choice p,#report p,#panels .designNote {line-height:1.75}
+  #panels :is(label,small,code,pre),#panels .row label bdi[lang=en],#panels label bdi[lang=en],
+  #panels .scFields .grid label bdi:nth-child(2),#panels .scDifference,
+  #panels .group>.link,#panels .support button,#panels button.remove,
+  #verifyPane :is(.vvMeta,.vvLegend,.vvTicks,.vvMeasure p,.vvGuess p,.vvScrub),
+  #panels :is(.axisTitle,.readout,.readout bdi,figcaption,.legend),
+  #controls .step-actions #resume,#panels #resetDesign,#infoDialog :is(th,td,pre,code),
+  #panels :is(td,th),#panels .step-count,#panels .chip {
+    font-size:var(--caption)
+  }
+  #panels .row label,#panels .scFields label,#panels label {line-height:1.5;color:var(--ink)}
+  #panels label bdi[lang=en] {font-weight:700}
+  #panels :is(input:not([type=checkbox]):not([type=range]),select,textarea),#verifyPane #vvState {
+    font-size:var(--entry);line-height:1.45;min-height:2.65em;
+    font-variant-numeric:tabular-nums;padding-block:.48em;margin-top:7px
+  }
+  #panels :is(input[dir=ltr],textarea[dir=ltr]){font-family:Consolas,'Courier New',monospace}
+  #panels select {font-family:Arial,Plex,sans-serif}
+  #panels #problem textarea {height:auto;min-height:5em}
+  #panels .row {row-gap:14px}
+  #panels .row button[aria-label="حذف الصف"] {min-height:42px;min-width:36px;font-size:1.55rem}
+  #panels .row:not(#events .row){grid-template-columns:repeat(var(--n),minmax(0,1fr)) 40px}
+  #panels .group > .link {min-height:44px}
+  #panels .grid {row-gap:8px}
+  #panels .switchMetric select {min-width:8em;max-width:100%}
+  #panels .switchMetric {flex-wrap:wrap}
+  #controls :is(#next,#back,#run) {font-size:var(--reading);min-height:2.65em}
+  #panels .diagram svg,#vvCanvas text {font-size:var(--axis-size)}
+  #home .example :is(p,.mini),#home .library p,#home .hero .actions button,#workflow p,footer {font-size:var(--caption)}
+  #home .example strong,#home .hero p,#workflow h3 {font-size:var(--reading)}
+  #home .example .topline small {font-size:1rem}
+  #home .hero h1 {line-height:1.3}
+  .brandCopy small {font-size:1rem}
+  header .actions {font-size:1.0625rem}
+}
+@media screen and (min-width:901px) and (max-width:1100px) {
+  #steps button {font-size:1rem}
+}
+@media screen and (max-width:900px) {
+  :root {--reading:1.125rem;--caption:1.0625rem;--entry:1.1875rem;--question:1.75rem}
+  #steps button {font-size:.9375rem}
+  #panels #random .row,#panels #variables .row {grid-template-columns:repeat(2,minmax(0,1fr))}
+  #panels #events .row {grid-template-columns:repeat(2,minmax(0,1fr))}
+  #panels .scFields .grid {grid-template-columns:repeat(auto-fit,minmax(min(100%,170px),1fr))}
+  .brandCopy small {font-size:.875rem}
+}
+@media screen and (max-width:680px) {
+  :root {--axis-size:13px;--reading:1.125rem;--caption:1rem;--entry:1.125rem;--question:1.5625rem}
+  #steps button strong {font-size:.875rem}
+  body.focus-mode #steps button:not(.distant),body:not(.focus-mode) #steps button.on .step-copy {font-size:.9375rem}
+  body.focus-mode #steps button:not(.distant) .step-copy {padding-inline:0}
+  body:not(.focus-mode) #steps button {font-size:.8rem}
+  #panels>section>.sub {font-size:1.0625rem}
+  #panels .row:not(#events .row),#panels #events .row {grid-template-columns:repeat(2,minmax(0,1fr))}
+  #panels #constraints .row label,#panels #metrics .row label {grid-column:1/-1}
+  #panels #random .row :is(input,select),#panels #variables .row :is(input,select) {padding-inline:6px}
+  #panels .intro,#panels .stage-example {line-height:1.7}
+  #panels .scFields .grid {grid-template-columns:repeat(2,minmax(0,1fr))}
+  #controls :is(#next,#back,#run) {font-size:1.0625rem}
+  #panels .grid,#panels .row {gap:12px}
+  #home .hero .actions button {font-size:1rem}
+  .brandCopy small {font-size:.8125rem}
+  .top .actions {font-size:1rem}
+}
+@media screen and (max-width:430px) {
+  #panels .row:not(#events .row),#panels #events .row,#panels #variables .row,
+  #panels #random .row,#panels .grid,#panels .scFields .grid {grid-template-columns:minmax(0,1fr)}
+  #panels .row label {grid-column:1!important}
+  #panels .inline>label {flex-basis:100%}
+  body.focus-mode #steps button:not(.distant) {font-size:.875rem}
+  body.focus-mode #steps button:not(.distant) .step-copy {min-width:5.9em}
+  #controls .step-actions #resume {font-size:.9375rem}
+}
+@media screen and (max-width:360px){
+  body.focus-mode #steps button:not(.distant){font-size:.8125rem}
+  #panels .step-count {font-size:.9375rem}
+  #controls {padding-inline:8px}
+}
+

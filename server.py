@@ -23,7 +23,7 @@ class Handler(BaseHTTPRequestHandler):
         self.connection.settimeout(10)
     def reply(self,status,data,mime='application/json'):
         self.send_response(status)
-        self.send_header('Content-Type', mime if mime == 'application/pdf' else mime+'; charset=utf-8')
+        self.send_header('Content-Type', mime if mime in ('application/pdf','image/png') else mime+'; charset=utf-8')
         if mime == 'application/pdf':
             self.send_header('Content-Disposition', 'attachment; filename="course-outline.pdf"')
         self.send_header('Cache-Control','no-store')
@@ -34,11 +34,12 @@ class Handler(BaseHTTPRequestHandler):
     def do_GET(self):
         if self.path=='/course-outline.pdf':
             return self.reply(200,Path('course-outline.pdf').read_bytes(),'application/pdf')
-        if self.path in ('/focus.js','/focus.css','/guidance.js','/theme.css','/studio.css','/checks.css','/checks.js','/study.js','/charts.js','/lab.css','/lab.js','/plex-400.woff2','/plex-600.woff2','/plex-700.woff2','/FONT-LICENSE.txt'):
+        if self.path=='/health-holding-horizontal.png':return self.reply(200,Path('health-holding-horizontal.png').read_bytes(),'image/png')
+        if self.path in ('/charging.js','/charging.css','/focus.js','/focus.css','/guidance.js','/theme.css','/studio.css','/checks.css','/checks.js','/study.js','/charts.js','/lab.css','/lab.js','/plex-400.woff2','/plex-600.woff2','/plex-700.woff2','/FONT-LICENSE.txt'):
             file=Path(self.path[1:])
             return self.reply(200,file.read_bytes(),{'.css':'text/css','.js':'application/javascript','.woff2':'font/woff2','.txt':'text/plain'}[file.suffix])
         if self.path=='/health':return self.reply(200,b'{"ok":true}')
-        if self.path=='/':return self.reply(200,Path('index.html').read_bytes(),'text/html')
+        if self.path.partition('?')[0]=='/':return self.reply(200,Path('index.html').read_bytes(),'text/html')
         if self.path=='/cases.json':return self.reply(200,Path('cases.json').read_bytes())
         self.reply(404,b'{}')
     def do_POST(self):
